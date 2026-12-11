@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clearing</title>
+<meta name="claude:search" content="A companion app for quitting cannabis that counts a clean streak live under a dawn sky whose fog lifts as days add up. It has a daily note and mission, a drag-to-answer check-in with a changing face, moon and wave, swipeable reason cards, a full-screen breathing mode for cravings, a winding road of milestones, a win jar and quick support contacts. Dark, calm, mobile-first, like a habit or sobriety tracker.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clearing">
+<meta name="theme-color" content="#14101f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and warm: a steady mate who's walking this with you, never a lecture
+   IDEA first light: the fog over the hills lifts and the sun climbs as clean time adds up
+   PICTURE the live dawn sky up top; a winding road of stops on Journey; a jar of wins on Me
+   COLOUR plum-night ground #14101f, dawn peach #ffb48a leads, lilac #b7a6ff supports, mint #8ff0c8 marks wins
+   TYPE Sora (light, huge numerals, statements) + Inter for UI
+   LAYOUT phone first, one column, 3 tabs pinned bottom, craving pill floating above; centred 560px column on wider screens */
+:root{color-scheme:dark;--bg:#14101f;--s1:#1c162b;--s2:#251d38;--s3:#30264a;--line:rgba(255,255,255,.08);--ink:#f6f0fb;--mute:#b6abc9;--dim:#8a7fa0;--peach:#ffb48a;--lilac:#b7a6ff;--mint:#8ff0c8;--rose:#ff8f9e;--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+::selection{background:var(--peach);color:#1a1020}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:400;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:30px}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--peach);outline-offset:3px;border-radius:12px}
+.app{max-width:560px;margin:0 auto;padding-bottom:calc(150px + var(--sab))}
+.view{display:none}
+.view.on{display:block;animation:vin .55s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pad{padding:0 18px}
+.stack{display:grid;gap:16px}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -24px rgba(0,0,0,.8)}
+.lbl{font-size:13px;color:var(--mute);font-weight:500}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.mute{color:var(--mute)}
+.press{transition:transform .25s var(--spring)}
+.press:active{transform:scale(.96)}
+/* hero */
+.hero{position:relative;height:calc(430px + var(--sat));overflow:hidden;border-radius:0 0 34px 34px;margin-bottom:-28px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + var(--sat)) 20px 0;z-index:2}
+.brand{font:600 15px Sora,sans-serif;color:#fff;display:flex;gap:8px;align-items:center}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--peach);box-shadow:0 0 12px var(--peach)}
+.chip{background:rgba(20,16,31,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-size:13px;color:#fff;font-weight:500}
+.count{position:absolute;left:0;right:0;bottom:54px;padding:0 22px;z-index:2}
+.big{font:300 clamp(96px,30vw,132px)/.85 Sora,sans-serif;letter-spacing:-.06em;display:flex;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px rgba(20,16,31,.5)}
+.big small{font:500 17px Inter,sans-serif;letter-spacing:0;color:rgba(255,255,255,.8)}
+.clock{display:flex;gap:6px;margin-top:12px}
+.clock div{background:rgba(20,16,31,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 10px;text-align:center;min-width:58px}
+.clock b{display:block;font:400 22px Sora,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.clock span{font-size:11px;color:rgba(255,255,255,.7)}
+.shade{position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(transparent,rgba(20,16,31,.7));z-index:1}
+/* companion note */
+.note{position:relative;z-index:3;display:flex;gap:12px;align-items:flex-start}
+.ava{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#fff1dc 0 26%,#ffb48a 27% 40%,transparent 41%),linear-gradient(#3b2a5e,#c97a9a);box-shadow:0 0 0 3px var(--bg),0 6px 18px -6px rgba(255,180,138,.6)}
+.bubble{background:var(--s2);border:1px solid var(--line);border-radius:6px 22px 22px 22px;padding:14px 16px;font-size:16px;line-height:1.5;flex:1;box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+.bubble .caret{display:inline-block;width:2px;height:1em;background:var(--peach);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* mission */
+.mission{position:relative;overflow:hidden;background:linear-gradient(135deg,#3a2540,#251d38 60%);border-color:rgba(255,180,138,.18)}
+.mission h3{font:400 24px/1.15 Sora,sans-serif;margin:8px 0 6px}
+.hold{position:relative;margin-top:16px;height:56px;border-radius:18px;border:0;width:100%;background:rgba(255,255,255,.08);overflow:hidden;font-weight:600;color:var(--ink);touch-action:none}
+.hold i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--peach),#ffd2b4);border-radius:18px}
+.hold span{position:relative}
+.hold.done{background:var(--mint);color:#0f2a20}
+.hold.holding span{color:#2a1420}
+/* check-in */
+.ci-vis{height:170px;display:grid;place-items:center;position:relative}
+.ci-vis svg{width:170px;height:170px;overflow:visible}
+.ci-q{font:400 22px Sora,sans-serif;text-align:center}
+.ci-v{text-align:center;color:var(--peach);font-weight:600;height:24px;margin-top:4px;transition:color .3s}
+.track{position:relative;height:64px;margin:18px 6px 8px;touch-action:none;cursor:grab}
+.track .rail{position:absolute;left:0;right:0;top:50%;height:8px;transform:translateY(-50%);border-radius:99px;background:linear-gradient(90deg,#4a3a6a,var(--lilac),var(--peach))}
+.track .knob{position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 6px rgba(255,255,255,.12);transition:transform .2s var(--spring)}
+.track.drag .knob{transform:scale(1.15)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:99px;background:var(--s3);transition:.4s var(--ease)}
+.dots i.on{width:22px;background:var(--peach)}
+.btn{border:0;border-radius:18px;min-height:52px;padding:12px 20px;font-weight:600;background:var(--peach);color:#2a1420;width:100%}
+.btn.soft{background:rgba(255,255,255,.07);color:var(--ink)}
+.btn.mint{background:var(--mint);color:#0f2a20}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.sum div{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 8px;text-align:center}
+.sum svg{width:40px;height:40px;display:block;margin:0 auto 4px}
+.sum span{font-size:12px;color:var(--mute)}
+.streakline{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mint);font-weight:500}
+/* why cards */
+.why{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 18px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.why::-webkit-scrollbar{display:none}
+.wc{flex:0 0 78%;scroll-snap-align:center;min-height:230px;border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.9)}
+.wc::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.wc .n{font:600 13px Inter,sans-serif;opacity:.7;position:relative}
+.wc b{font:400 28px/1.1 Sora,sans-serif;letter-spacing:-.02em;position:relative;text-wrap:balance}
+.wc p{font-size:14px;opacity:.8;margin-top:8px;position:relative}
+.wc.add{background:transparent;border:1.5px dashed rgba(255,255,255,.18);box-shadow:none;align-items:center;justify-content:center;color:var(--mute);text-align:center}
+.wc.add::after{display:none}
+/* journey */
+.road{position:relative}
+.road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stop{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:grid;place-items:center;width:56px;height:56px}
+.stop i{width:22px;height:22px;border-radius:50%;background:var(--s3);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--s3);transition:.4s var(--ease)}
+.stop.done i{background:var(--mint);box-shadow:0 0 0 2px var(--mint),0 0 20px rgba(143,240,200,.5)}
+.stop.next i{background:var(--peach);box-shadow:0 0 0 2px var(--peach),0 0 0 8px rgba(255,180,138,.18);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--peach),0 0 0 14px rgba(255,180,138,0)}}
+.slab{position:absolute;transform:translateY(-50%);width:42%;pointer-events:none}
+.slab b{display:block;font:400 19px Sora,sans-serif}
+.slab span{font-size:13px;color:var(--mute)}
+.slab.r{text-align:left}
+.slab.l{text-align:right}
+.you{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.you i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,180,138,.5),0 0 24px var(--peach)}
+.you div{position:absolute;top:50%;background:var(--peach);color:#2a1420;font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(255,180,138,.7)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:22px;padding:16px}
+.st b{display:block;font:300 34px/1 Sora,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
+.st span{font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal i{aspect-ratio:1;border-radius:9px;background:var(--s3);position:relative}
+.cal i.c{background:linear-gradient(135deg,#a6f5d6,#6fdcb2)}
+.cal i.s{background:var(--rose)}
+.cal i.t{background:linear-gradient(135deg,#ffd2b4,var(--peach));box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--peach)}
+.mini{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:80px}
+.mini i{background:linear-gradient(var(--lilac),#7b68c9);border-radius:5px 5px 2px 2px;min-height:4px;transition:height .8s var(--ease)}
+.mini i.e{background:var(--s3)}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:14px}
+/* me */
+.judge{background:linear-gradient(150deg,#2d2350,#1c162b);text-align:center;padding:28px 22px}
+.judge .q{font:400 24px/1.25 Sora,sans-serif;min-height:120px;display:grid;place-items:center;transition:opacity .35s,transform .35s var(--ease)}
+.judge .q.out{opacity:0;transform:translateY(8px)}
+.jar{position:relative;height:250px}
+.jar svg{width:100%;height:100%}
+.qw{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.qw button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:99px;padding:10px 14px;min-height:44px;font-size:14px;font-weight:500}
+.qw button:active{background:var(--mint);color:#0f2a20}
+.in{display:flex;gap:8px;margin-top:10px}
+.in input{flex:1;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px}
+.in button{width:auto;flex:none}
+.tel{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tel:first-of-type{border-top:0}
+.tel b{display:block;font-weight:600}
+.tel span{font-size:13px;color:var(--mute)}
+.tel em{font:600 15px Sora,sans-serif;font-style:normal;color:#2a1420;background:var(--peach);border-radius:99px;padding:8px 14px;white-space:nowrap}
+.field{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.field+input,input.f{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px}
+/* nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));z-index:20;display:flex;gap:4px;background:rgba(28,22,43,.78);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:6px;box-shadow:0 20px 40px -12px rgba(0,0,0,.7)}
+nav a{display:flex;align-items:center;gap:8px;padding:0 18px;height:48px;border-radius:99px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;transition:background .4s var(--ease),color .4s}
+nav a.on{background:rgba(255,255,255,.1);color:var(--ink)}
+nav a.on svg{stroke:var(--peach)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sos{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + var(--sab));z-index:21;border:0;border-radius:99px;height:52px;padding:0 18px 0 14px;display:flex;gap:8px;align-items:center;background:var(--peach);color:#2a1420;font:600 15px Sora,sans-serif;box-shadow:0 12px 30px -8px rgba(255,180,138,.7)}
+.sos::before{content:'';position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 0 rgba(255,180,138,.5);animation:ring 2.6s ease-out infinite}
+@keyframes ring{to{box-shadow:0 0 0 16px rgba(255,180,138,0)}}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,#2e2150,#14101f 70%);padding:calc(16px + var(--sat)) 22px calc(22px + var(--sab))}
+.ov.on{display:flex;animation:ovin .5s var(--ease)}
+@keyframes ovin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.orbw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.orb{width:min(56vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1dc,#ffb48a 45%,#b7a6ff 100%);box-shadow:0 0 80px rgba(255,180,138,.45),0 0 160px rgba(183,166,255,.3);transform:scale(.6);transition:transform 4s cubic-bezier(.45,0,.55,1)}
+.orbtxt{text-align:center;pointer-events:none}
+.orbtxt b{font:300 34px Sora,sans-serif;color:#fff;display:block}
+.orbtxt span{color:var(--mute);font-size:15px}
+.ovline{text-align:center;font:400 19px/1.4 Sora,sans-serif;min-height:56px;transition:opacity .5s;max-width:420px;margin:0 auto}
+.sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(8,6,14,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet.on{display:flex}
+.sheet>div{background:var(--s1);border:1px solid var(--line);border-radius:30px 30px 0 0;width:min(560px,100%);max-height:88svh;overflow:auto;padding:12px 22px calc(26px + var(--sab));animation:up .5s var(--ease)}
+.sheet>div::before{content:'';display:block;width:40px;height:5px;border-radius:9px;background:var(--s3);margin:0 auto 16px}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sec{margin-top:16px}
+.sec h4{margin:0 0 6px;font:600 14px Inter,sans-serif;color:var(--peach)}
+.toast{position:fixed;left:50%;top:calc(14px + var(--sat));transform:translate(-50%,-30px);opacity:0;background:var(--mint);color:#0f2a20;padding:10px 18px;border-radius:99px;font-weight:600;transition:.5s var(--spring);z-index:90;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:95;width:100%;height:100%}
+.sh{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px;margin:8px 0 -4px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ============ TODAY ============ -->
+<section class="view" id="v-today">
+  <div class="hero">
+    <svg id="scene" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="shade"></div>
+    <div class="top"><span class="brand"><i></i>Clearing</span><span class="chip" id="dayChip">Day 1</span></div>
+    <div class="count">
+      <div class="big"><span id="bigN">0</span><small id="bigL">days clean</small></div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </div>
+  <div class="pad stack">
+    <div class="note"><div class="ava" aria-hidden="true"></div><div class="bubble" id="note" aria-live="polite"></div></div>
+
+    <div class="card mission" id="mission"></div>
+
+    <div class="card" id="checkin"></div>
+  </div>
+  <div class="sh" style="margin-top:26px"><h3>Who I'm becoming</h3><button class="link" id="editWhy" style="min-height:0">Edit</button></div>
+  <div class="why" id="why"></div>
+</section>
+
+<!-- ============ JOURNEY ============ -->
+<section class="view" id="v-journey">
+  <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
+    <div><h2>Your road</h2><p class="mute" style="margin-top:6px">Tap any stop to see what's going on at that point.</p></div>
+    <div class="road" id="road"></div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="row between"><h3>Every clean day</h3><span class="lbl" id="calN"></span></div>
+      <div class="cal" id="cal" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>Cravings, last 14 days</h3></div>
+      <p class="lbl" style="margin-top:4px">From your check-ins. Watch them shrink.</p>
+      <div class="mini" id="mini" style="margin-top:14px"></div>
+    </div>
+    <div style="text-align:center"><button class="link" id="slip">Had a slip? Reset honestly</button></div>
+  </div>
+</section>
+
+<!-- ============ ME ============ -->
+<section class="view" id="v-me">
+  <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
+    <h2>Me</h2>
+    <div class="card judge">
+      <p class="lbl">Feeling judged?</p>
+      <div class="q" id="jq"></div>
+      <button class="btn soft press" id="jNext" style="margin-top:6px">Another one</button>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>Win jar</h3><span class="lbl" id="winN"></span></div>
+      <div class="jar"><svg id="jar" viewBox="0 0 300 250" aria-hidden="true"></svg></div>
+      <div class="qw" id="qw"></div>
+      <div class="in"><input id="wIn" placeholder="Something else you did" aria-label="Log a win"><button class="btn mint press" id="wAdd">Drop</button></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">Back-up</h3>
+      <a class="tel" href="tel:1800551800"><div><b>Kids Helpline</b><span>24/7, under 25s, free</span></div><em>1800 55 1800</em></a>
+      <a class="tel" href="tel:1800250015"><div><b>Alcohol &amp; Drug Hotline</b><span>24/7, free advice</span></div><em>1800 250 015</em></a>
+      <a class="tel" href="tel:131114"><div><b>Lifeline</b><span>24/7 crisis support</span></div><em>13 11 14</em></a>
+    </div>
+    <div class="card">
+      <h3>Settings</h3>
+      <label class="field" for="qt">Quit time</label><input id="qt" type="datetime-local">
+      <label class="field" for="spend">Weekly spend on weed ($), to count money saved</label><input id="spend" type="number" inputmode="decimal" min="0" placeholder="0">
+      <button class="btn mint press" id="saveSet" style="margin-top:14px">Save</button>
+      <p class="lbl" id="syncNote" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+</div>
+
+<button class="sos press" id="sos"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3 2 1 2 1"/><path d="M2 18c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/></svg>Craving</button>
+
+<nav id="nav">
+  <a href="#today" data-v="today"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 8.5l2 2M19.5 8.5l-2 2M2 20h20"/></svg>Today</a>
+  <a href="#journey" data-v="journey"><svg class="ic" viewBox="0 0 24 24"><path d="M6 21c0-5 12-4 12-9S9 8 9 3"/><circle cx="9" cy="3" r="1"/></svg>Journey</a>
+  <a href="#me" data-v="me"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+</nav>
+
+<!-- craving mode -->
+<div class="ov" id="ride" role="dialog" aria-label="Ride out a craving">
+  <div class="row between"><span class="lbl" id="rideT">10:00</span><button class="link" id="rideX" style="color:#fff">I'm okay now</button></div>
+  <div class="orbw"><div class="orb" id="orb"></div><div class="orbtxt"><b id="orbB">Breathe in</b><span id="orbS">through your nose</span></div></div>
+  <p class="ovline" id="rideLine"></p>
+</div>
+
+<div class="sheet" id="sheet"><div id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,HR=36e5,KEY='clearing.v1';
+const OLDWHY=['Get my confidence back','Stop stressing what people think','Say what I actually think','Stop feeling like a bum','Clear head in the morning'];
+const DEFWHY=[['Confident again','Walking into a room without overthinking it.'],['Unbothered','What people think of me is their business.'],['Heard','Saying what I actually think, out loud.'],['Moving','Doing things, not sitting around waiting.'],['Clear','Waking up sharp, not foggy.']];
+const DEF={v:2,quit:'2026-12-10T23:45:00+11:00',firstQuit:'2026-12-10T23:45:00+11:00',best:0,slips:[],checkins:{},cravings:[],wins:[],why2:DEFWHY,missions:{},spend:0,celebrated:[],updated:0};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=Object.assign({},DEF)}
+if(window.claude?.hot?.data?.quit)S=Object.assign({},DEF,window.claude.hot.data);
+window.claude?.hot?.snapshot?.(()=>S);
+if(!S.why2){S.why2=(S.why&&JSON.stringify(S.why)!==JSON.stringify(OLDWHY))?S.why.map(w=>[w,'']):DEFWHY}
+S.missions=S.missions||{};S.checkins=S.checkins||{};
+let push=()=>{};
+const save=()=>{S.updated=Date.now();S.cravings=S.cravings.slice(-300);S.wins=S.wins.slice(-300);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+const pad=n=>String(n).padStart(2,'0');
+const quitT=()=>new Date(S.quit).getTime();
+const el=()=>Math.max(0,Date.now()-quitT());
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dk(new Date());
+const totalClean=()=>el()+S.slips.reduce((a,s)=>a+Math.max(0,s.len||0),0);
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+
+/* ---------- scene ---------- */
+const scene=$('#scene');let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=[];for(let i=0;i<140;i++)stars.push([rnd()*400,rnd()*230,rnd()*1.2+.4,rnd()]);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.substr(i,2),16),parseInt(b.substr(i,2),16),t)).toString(16).padStart(2,'0')).join('');
+function drawScene(){
+ const d=el()/DAY,p=Math.min(1,Math.log(1+d)/Math.log(91)),lit=Math.min(140,Math.max(1,Math.ceil(d)));
+ const sunY=lerp(300,150,p),fog=1-p*.85;
+ let st='';stars.forEach((s,i)=>{const on=i<lit;st+=`<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${(s[2]*(on?1.7:1)).toFixed(2)}" fill="${on?'#fff1dc':'#fff'}" opacity="${((1-p*.6)*(on?.65+s[3]*.35:.1+s[3]*.15)).toFixed(2)}"${on?` class="tw" style="animation-delay:${(s[3]*4).toFixed(2)}s"`:''}/>`});
+ scene.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix('#0d0a1a','#3b3a7a',p)}"/><stop offset=".62" stop-color="${mix('#2e1f4a','#c97a9a',p)}"/><stop offset="1" stop-color="${mix('#6a3a5a','#ffc79a',p)}"/></linearGradient>
+ <radialGradient id="sg"><stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffcf9e" stop-opacity=".9"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d6f5" stop-opacity="0"/><stop offset=".6" stop-color="#e3d6f5" stop-opacity=".5"/><stop offset="1" stop-color="#e3d6f5" stop-opacity="0"/></linearGradient>
+ <style>.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}.fa{animation:dr 24s ease-in-out infinite alternate}.fb{animation:dr 32s ease-in-out infinite alternate-reverse}@keyframes dr{to{transform:translateX(-50px)}}.sun{animation:br 6s ease-in-out infinite;transform-origin:255px ${sunY}px}@keyframes br{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.tw,.fa,.fb,.sun{animation:none}}</style></defs>
+ <rect width="400" height="430" fill="url(#sk)"/>${st}
+ <circle class="sun" cx="255" cy="${sunY}" r="130" fill="url(#sg)" opacity="${(.45+p*.55).toFixed(2)}"/><circle cx="255" cy="${sunY}" r="${lerp(18,26,p)}" fill="#fff4e4"/>
+ <path d="M0 300 C60 268 110 284 165 270 S265 246 315 264 S380 256 400 266 V430 H0Z" fill="${mix('#2f2150','#7b5b8f',p)}"/>
+ <g class="fa" opacity="${fog.toFixed(2)}"><rect x="-60" y="240" width="520" height="110" fill="url(#fg)"/></g>
+ <path d="M0 336 C70 312 125 330 195 312 S305 300 355 320 S392 314 400 318 V430 H0Z" fill="${mix('#211738','#4d3a66',p)}"/>
+ <g class="fb" opacity="${(fog*.85).toFixed(2)}"><rect x="-60" y="300" width="520" height="90" fill="url(#fg)"/></g>
+ <path d="M0 372 C80 354 150 366 222 356 S342 348 400 360 V430 H0Z" fill="${mix('#160f26','#2a2140',p)}"/>
+ <path d="M0 336 C70 312 125 330 195 312 S305 300 355 320 S392 314 400 318" fill="none" stroke="${mix('#4a3a70','#ffd2b4',p)}" stroke-opacity=".5"/>`;
+}
+
+/* ---------- clock ---------- */
+let lastMin=-1;
+function tick(){
+ const e=el(),d=Math.floor(e/DAY),h=Math.floor(e%DAY/HR),m=Math.floor(e%HR/6e4),s=Math.floor(e%6e4/1e3);
+ if(d<1){$('#bigN').textContent=h;$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{$('#bigN').textContent=d;$('#bigL').textContent=d===1?'day clean':'days clean'}
+ $('#clock').innerHTML=[[d,'days'],[pad(h),'hrs'],[pad(m),'min'],[pad(s),'sec']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('#dayChip').textContent='Day '+(d+1);
+ const mm=Math.floor(e/6e4);if(mm!==lastMin){lastMin=mm;drawScene();milestoneCheck()}
+}
+
+/* ---------- companion note ---------- */
+function noteText(){
+ const d=Math.floor(el()/DAY),hr=new Date().getHours();
+ const y=new Date(Date.now()-DAY),yc=S.checkins[dk(y)];
+ let a=hr<5?"Late nights are when cravings hit hardest. ":hr<12?"Morning. ":hr<18?"":"Evening's here. ";
+ const by=[
+  [1,"First day nearly done. Deciding was the hardest part and you already did it. Tonight might feel restless. That's normal, and I'm here."],
+  [2,"Day 2. This is usually when withdrawal shows up: short fuse, weird sleep, no appetite. That's your brain recalibrating, not a sign something's wrong."],
+  [6,"You're in the toughest stretch right now, and it doesn't last. When it gets loud, hit Craving and ride it out with me."],
+  [7,"Tomorrow's a full week. Most quit attempts never get this far. You're about to."],
+  [14,"Week two. The physical stuff is easing off. Mood can dip around now, so keep moving your body."],
+  [21,"Over two weeks. Most of the withdrawal is behind you. Sleep is usually the last thing to catch up."],
+  [30,"Your brain's nearly reset. Around the one-month mark, the receptors THC wore down are typically back to normal."],
+  [90,"Now it's about habits: the places, times and people you used to smoke with. You're rewriting every one of them."],
+  [1e9,"You've built something real. Keep showing up for the version of you that's on those cards."]];
+ let t=by.find(x=>d<x[0])[1];
+ if(yc&&yc.crave>=4&&d<30)t+=" Yesterday's cravings were strong, so plan tonight before it arrives.";
+ return a+t;
+}
+let typer;
+function typeNote(){
+ const t=noteText(),n=$('#note');clearInterval(typer);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){n.textContent=t;return}
+ let i=0;n.innerHTML='<span class="caret"></span>';
+ typer=setInterval(()=>{i+=2;n.innerHTML=esc(t.slice(0,i))+(i<t.length?'<span class="caret"></span>':'');if(i>=t.length)clearInterval(typer)},18);
+}
+
+/* ---------- mission ---------- */
+const MIS=[["Bin all of it","Weed, papers, grinder, vape. Get it out of the house. Nothing in reach means no easy slip."],["Delete the number","Block or delete whoever you buy from. One less door to walk back through at 11 PM."],["Tell one person","A parent, sibling, mate or counsellor. People who tell someone stay quit way longer."],["Text the group","\"On a break for a bit.\" That's all you need to say. Skip the smoke sessions this month."],["Sweat for 20 minutes","Run, gym, ball, anything that gets your heart going. It takes the edge off cravings for hours."],["Eat three real meals","Your appetite's off right now. Eat anyway. It steadies your mood more than you'd think."],["Do one old thing sober","Music, a game, a show you'd only do high. Find out it's still good."],["Get outside before 10 AM","Daylight early resets your sleep. You'll feel it tonight."],["Say your opinion once","In class, at work, with mates. One time, out loud. That's a rep."],["Phone down 30 min before bed","Sleep's the last thing to come back. Give it a head start."]];
+function mission(){const d=Math.floor(el()/DAY);return MIS[d<MIS.length?d:4+((d-MIS.length)%(MIS.length-4))]}
+function renderMission(){
+ const m=mission(),done=S.missions[today()];
+ $('#mission').innerHTML=`<p class="lbl">Today's one thing</p><h3>${esc(m[0])}</h3><p class="mute">${esc(m[1])}</p><button class="hold ${done?'done':''}" id="holdB" aria-label="Hold to complete"><i></i><span>${done?'Done. Nice work.':'Hold to complete'}</span></button>`;
+ const b=$('#holdB');if(done)return;
+ let start=0,raf;const fill=b.querySelector('i'),lab=b.querySelector('span');
+ const go=()=>{const p=Math.min(1,(performance.now()-start)/900);fill.style.width=p*100+'%';if(p<1)raf=requestAnimationFrame(go);else{S.missions[today()]=1;save();buzz();celebrate(b);renderMission();toast('Mission done')}};
+ const down=e=>{e.preventDefault();start=performance.now();b.classList.add('holding');lab.textContent='Keep holding';raf=requestAnimationFrame(go)};
+ const up=()=>{cancelAnimationFrame(raf);if(!S.missions[today()]){b.classList.remove('holding');fill.style.transition='width .4s var(--ease)';fill.style.width='0';setTimeout(()=>fill.style.transition='',400);lab.textContent='Hold to complete'}};
+ b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,up));
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){S.missions[today()]=1;save();renderMission();toast('Mission done')}});
+}
+
+/* ---------- check-in ---------- */
+const CQ=[
+ {k:'mood',q:'How are you feeling?',w:['Rough','Low','Okay','Good','Great']},
+ {k:'sleep',q:'How did you sleep?',w:['Awful','Broken','Alright','Decent','Solid']},
+ {k:'crave',q:'How strong are the cravings?',w:['None','Light','Noticeable','Strong','Intense']}];
+function face(v){const c=mix('#8a7fa0','#ffb48a',v),m=lerp(-14,16,v);return `<svg viewBox="-60 -60 120 120"><circle r="52" fill="${c}" opacity=".18"/><circle r="40" fill="${c}"/><ellipse cx="-14" cy="-8" rx="4" ry="${lerp(3,5.5,v)}" fill="#1c1428"/><ellipse cx="14" cy="-8" rx="4" ry="${lerp(3,5.5,v)}" fill="#1c1428"/><path d="M-16 14 Q0 ${14+m} 16 14" stroke="#1c1428" stroke-width="4.5" fill="none" stroke-linecap="round"/>${v>.7?`<circle cx="-24" cy="6" r="5" fill="#ff8f9e" opacity=".5"/><circle cx="24" cy="6" r="5" fill="#ff8f9e" opacity=".5"/>`:''}</svg>`}
+let uid=0;
+function moon(v){const x=lerp(28,-46,v),u='m'+(uid++);return `<svg viewBox="-60 -60 120 120"><defs><mask id="${u}"><circle r="40" fill="#fff"/><circle cx="${x}" cy="-6" r="38" fill="#000"/></mask></defs><circle r="52" fill="#b7a6ff" opacity="${(.08+v*.2).toFixed(2)}"/><circle r="40" fill="#2a2140"/><circle r="40" fill="#fff1dc" mask="url(#${u})"/>${[[-48,-40],[44,-46],[50,30]].map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="2" fill="#fff" opacity="${(.3+v*.6).toFixed(2)}"/>`).join('')}</svg>`}
+function wave(v){const u='w'+(uid++),a=lerp(2,22,v),col=mix('#8ff0c8','#ff8f9e',v);let p='M-60 60 L-60 10';for(let x=-60;x<=60;x+=4)p+=` L${x} ${(10-v*20+Math.sin(x/12)*a).toFixed(1)}`;return `<svg viewBox="-60 -60 120 120"><defs><clipPath id="${u}"><circle r="46"/></clipPath></defs><circle r="52" fill="${col}" opacity=".12"/><circle r="46" fill="#1c162b" stroke="${col}" stroke-opacity=".4"/><g clip-path="url(#${u})"><path d="${p} L60 60Z" fill="${col}" opacity=".85"/></g></svg>`}
+const VIS=[face,moon,wave];
+let ci={step:0,vals:[.5,.5,.2],edit:false};
+function ciStreak(){let n=0;const d=new Date();for(;;){if(S.checkins[dk(d)]?.mood){n++;d.setDate(d.getDate()-1)}else break}return n}
+function renderCheckin(){
+ const c=S.checkins[today()];
+ if(c&&c.mood&&!ci.edit){
+  const resp=c.sleep<=2?"Bad sleep is one of the most common parts of quitting. It does come back, usually last.":c.crave>=4?"Strong cravings today. Keep the Craving button close and plan your evening.":c.mood<=2?"Low days happen. They're part of this, not the new normal.":"That's a good day. This is what it starts to feel like.";
+  const n=ciStreak();
+  $('#checkin').innerHTML=`<div class="row between"><h3>Checked in</h3><button class="link" id="ciRedo" style="min-height:0">Redo</button></div><div class="sum">${CQ.map((q,i)=>`<div>${VIS[i]((c[q.k]-1)/4)}<b style="font-size:14px">${q.w[c[q.k]-1]}</b><br><span>${['Mood','Sleep','Cravings'][i]}</span></div>`).join('')}</div><p class="mute" style="font-size:15px">${resp}</p><p class="streakline" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>${n} day${n===1?'':'s'} of check-ins in a row</p>`;
+  $('#ciRedo').onclick=()=>{ci={step:0,vals:[(c.mood-1)/4,(c.sleep-1)/4,(c.crave-1)/4],edit:true};renderCheckin()};
+  return;
+ }
+ const q=CQ[ci.step],v=ci.vals[ci.step];
+ $('#checkin').innerHTML=`<div class="row between"><p class="lbl">Daily check-in</p><div class="dots">${CQ.map((_,i)=>`<i class="${i===ci.step?'on':''}"></i>`).join('')}</div></div>
+ <p class="ci-q" style="margin-top:14px">${q.q}</p><div class="ci-vis" id="ciVis">${VIS[ci.step](v)}</div><p class="ci-v" id="ciV">${q.w[Math.round(v*4)]}</p>
+ <div class="track" id="trk" role="slider" tabindex="0" aria-label="${q.q}" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${Math.round(v*4)+1}"><div class="rail"></div><div class="knob" id="knob" style="left:${v*100}%"></div></div>
+ <div class="row" style="margin-top:8px">${ci.step?'<button class="btn soft press" id="ciBack" style="width:auto;flex:none">Back</button>':''}<button class="btn press" id="ciNext">${ci.step<2?'Next':'Finish check-in'}</button></div>`;
+ const trk=$('#trk'),knob=$('#knob');let lastW=-1;
+ const set=val=>{val=Math.max(0,Math.min(1,val));ci.vals[ci.step]=val;knob.style.left=val*100+'%';$('#ciVis').innerHTML=VIS[ci.step](val);const w=Math.round(val*4);$('#ciV').textContent=q.w[w];trk.setAttribute('aria-valuenow',w+1);if(w!==lastW){lastW=w;buzz()}};
+ const at=e=>{const r=trk.getBoundingClientRect();set((e.clientX-r.left)/r.width)};
+ trk.addEventListener('pointerdown',e=>{trk.setPointerCapture(e.pointerId);trk.classList.add('drag');at(e)});
+ trk.addEventListener('pointermove',e=>{if(trk.classList.contains('drag'))at(e)});
+ ['pointerup','pointercancel'].forEach(x=>trk.addEventListener(x,()=>{trk.classList.remove('drag');set(Math.round(ci.vals[ci.step]*4)/4)}));
+ trk.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(ci.vals[ci.step]+.25);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){set(ci.vals[ci.step]-.25);e.preventDefault()}});
+ if(ci.step)$('#ciBack').onclick=()=>{ci.step--;renderCheckin()};
+ $('#ciNext').onclick=()=>{if(ci.step<2){ci.step++;renderCheckin();return}
+  const r=x=>Math.round(x*4)+1;S.checkins[today()]={mood:r(ci.vals[0]),sleep:r(ci.vals[1]),crave:r(ci.vals[2])};ci={step:0,vals:[.5,.5,.2],edit:false};save();celebrate($('#checkin'));renderCheckin();renderJourney()};
+}
+
+/* ---------- why cards ---------- */
+const WC=['linear-gradient(150deg,#ffb48a,#e07a8f)','linear-gradient(150deg,#b7a6ff,#6a56c9)','linear-gradient(150deg,#8ff0c8,#3fae8f)','linear-gradient(150deg,#ffcf9e,#d98a5e)','linear-gradient(150deg,#ff9fb0,#9a5ab8)','linear-gradient(150deg,#a6c8ff,#5a6fd0)'];
+function renderWhy(){
+ $('#why').innerHTML=S.why2.map((w,i)=>`<div class="wc" style="background:${WC[i%WC.length]};color:#1c1028"><span class="n">${pad(i+1)} / ${pad(S.why2.length)}</span><div><b>${esc(w[0])}</b>${w[1]?`<p>${esc(w[1])}</p>`:''}</div></div>`).join('')+`<button class="wc add press" id="whyAdd"><div><b style="font-size:22px;color:var(--ink)">+</b><p style="opacity:1">Add who you're becoming</p></div></button>`;
+ $('#whyAdd').onclick=editWhy;
+}
+function editWhy(){
+ sheet(`<h3>Who I'm becoming</h3><p class="mute" style="margin:6px 0 10px;font-size:14px">One short word or phrase, then a line about it. Your words hit harder than anyone else's.</p><div id="wl">${S.why2.map(w=>`<div class="stack" style="gap:6px;margin-top:12px"><input class="f wt" value="${esc(w[0])}" placeholder="e.g. Confident"><input class="f ws" value="${esc(w[1])}" placeholder="What that looks like"></div>`).join('')}</div><button class="btn soft press" id="wMore" style="margin-top:12px">Add another</button><button class="btn press" id="wSave" style="margin-top:10px">Save</button>`);
+ $('#wMore').onclick=()=>$('#wl').insertAdjacentHTML('beforeend',`<div class="stack" style="gap:6px;margin-top:12px"><input class="f wt" placeholder="e.g. Confident"><input class="f ws" placeholder="What that looks like"></div>`);
+ $('#wSave').onclick=()=>{const t=[...document.querySelectorAll('.wt')],s=[...document.querySelectorAll('.ws')];S.why2=t.map((x,i)=>[x.value.trim(),s[i].value.trim()]).filter(x=>x[0]).slice(0,10);if(!S.why2.length)S.why2=DEFWHY;save();renderWhy();closeSheet()};
+}
+$('#editWhy').onclick=editWhy;
+
+/* ---------- craving mode ---------- */
+const LINES=["It's a wave. It rises, peaks, and falls on its own.","You don't have to fight it. Just don't follow it.","Notice where you feel it. Chest? Hands? Just notice.","Think about tomorrow morning. Clear head, or reset counter?","This feeling has passed every single time before.","It's peaking now. Stay with it.","Every craving you ride out makes the next one weaker.","Still here. Still clean. Keep breathing."];
+let rideI,rideEnd,rideStart,breathI;
+function openRide(){
+ $('#ride').classList.add('on');rideStart=Date.now();rideEnd=Date.now()+6e5;let li=0;$('#rideLine').textContent=LINES[0];
+ const orb=$('#orb');let inhale=true;
+ const br=()=>{inhale=!inhale;orb.style.transitionDuration=(inhale?4:6)+'s';orb.style.transform=`scale(${inhale?1:.6})`;$('#orbB').textContent=inhale?'Breathe in':'Breathe out';$('#orbS').textContent=inhale?'through your nose':'slow, through your mouth';clearTimeout(breathI);breathI=setTimeout(br,inhale?4000:6000)};
+ inhale=false;setTimeout(br,60);
+ clearInterval(rideI);rideI=setInterval(()=>{const left=Math.max(0,rideEnd-Date.now());$('#rideT').textContent=Math.floor(left/6e4)+':'+pad(Math.floor(left%6e4/1e3));
+  const k=Math.floor((Date.now()-rideStart)/2e4)%LINES.length;if(k!==li){li=k;const l=$('#rideLine');l.style.opacity=0;setTimeout(()=>{l.textContent=LINES[k];l.style.opacity=1},500)}
+  if(left<=0)closeRide(true)},500);
+}
+function closeRide(done){
+ clearInterval(rideI);clearTimeout(breathI);$('#ride').classList.remove('on');
+ const secs=(Date.now()-rideStart)/1e3;
+ if(done||secs>45){S.cravings.push({t:Date.now(),secs:Math.round(secs)});save();toast(`Craving #${S.cravings.length} beaten`);celebrate(null);renderJourney()}
+}
+$('#sos').onclick=openRide;$('#rideX').onclick=()=>closeRide(false);
+
+/* ---------- journey ---------- */
+const STOPS=[
+ [1,'24 hours','Hours 0–24',"The last of the THC is wearing off. Most people feel fairly normal today.","Restless, a bit flat, maybe a 'just one more' voice.","Use today to set up: bin everything, plan tomorrow morning, tell someone."],
+ [3,'3 days','Days 2–3',"Withdrawal usually kicks in between 24 and 48 hours. Your brain's been leaning on THC to regulate mood, sleep and appetite, and now it has to do that by itself again.","Irritable, anxious, sweaty or shaky, not hungry, wired at night. Short temper is very common.","Eat small meals even if you don't want to. Move. Ride cravings out with the breathing mode. Tell people you're a bit off this week."],
+ [7,'1 week','Days 4–7',"This is the peak window, when most symptoms are at their strongest, and then they start turning around. Memory and focus often sharpen noticeably in the first week.","Vivid, weird dreams, broken sleep, mood swings. Cravings can feel huge, but they pass faster than they feel.","Keep your evenings planned. Sweat once a day. Get off screens before bed."],
+ [14,'2 weeks','Week 2',"Physical symptoms are easing. Some people notice low mood or anger peak around here, as the emotional side catches up.","Flat, bored, a bit sad, or snappy. Like something's missing.","Fill the gap: people, sport, music, building something. Boredom is the trigger now, more than withdrawal."],
+ [21,'3 weeks','Week 3',"For most heavy users the bulk of withdrawal has faded by now. Appetite is usually back.","Clearer mornings. Sleep improving but maybe not perfect yet.","Notice what's different. Write a win in the jar every time you catch one."],
+ [30,'1 month','Weeks 3–4',"In daily smokers, the brain receptors THC wears down usually recover to normal levels around four weeks. Anxiety and low mood tend to keep easing through the first month.","Calmer. Less in your head around people. Dreams settling.","This is when 'I've got it under control, one won't hurt' shows up. It's a trap. Stay on the road."],
+ [60,'2 months','Month 2',"New habits are getting automatic. Your days have a shape that doesn't revolve around smoking.","More energy, more motivation, more like yourself.","Watch the old triggers: certain mates, places, times of day. Have a plan for each."],
+ [90,'3 months','Month 3',"A full season clear. Sleep has usually fully recovered.","Confidence that's actually yours, not borrowed.","Look back at day 2. You did that."],
+ [180,'6 months','Half a year',"Half a year. The pull is a whisper now, not a shout.","Like a different person, because you kind of are.","Keep going. Help someone else if they ask."],
+ [365,'1 year','One year',"A full year clean.","Proud. You earned every single day.","Celebrate properly."]];
+let roadObs;
+const togo=x=>x<1?Math.max(1,Math.ceil(x*24))+(Math.ceil(x*24)===1?' hour to go':' hours to go'):Math.ceil(x)+(Math.ceil(x)===1?' day to go':' days to go');
+function renderJourney(){
+ const d=el()/DAY,road=$('#road'),n=STOPS.length,gap=118,H=n*gap+40;road.style.height=H+'px';
+ const nextI=STOPS.findIndex(s=>d<s[0]);
+ const draw=()=>{
+  const W=road.clientWidth||360,P=STOPS.map((s,i)=>[i%2?W*.7:W*.3,40+i*gap]);
+  let path=`M${P[0][0]} 0 L${P[0][0]} ${P[0][1]}`,done='';
+  const seg=i=>`C${P[i-1][0]} ${P[i-1][1]+gap*.55} ${P[i][0]} ${P[i][1]-gap*.55} ${P[i][0]} ${P[i][1]}`;
+  for(let i=1;i<n;i++)path+=seg(i);
+  const di=nextI<0?n:nextI;done=`M${P[0][0]} 0 L${P[0][0]} ${P[0][1]}`;for(let i=1;i<di;i++)done+=seg(i);
+  // you marker on current segment
+  let yx=P[0][0],yy=Math.max(8,P[0][1]*Math.min(1,d/STOPS[0][0]));if(nextI===0)done=`M${P[0][0]} 0 L${P[0][0]} ${yy}`;
+  if(nextI>0){const a=STOPS[nextI-1][0],b=STOPS[nextI][0],t=(d-a)/(b-a),p0=P[nextI-1],p3=P[nextI],c1=[p0[0],p0[1]+gap*.55],c2=[p3[0],p3[1]-gap*.55],u=1-t;yx=u**3*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t**3*p3[0];yy=u**3*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t**3*p3[1];
+   let dd='';for(let k=0;k<=20;k++){const tt=t*k/20,uu=1-tt;dd+=(k?'L':'M')+(uu**3*p0[0]+3*uu*uu*tt*c1[0]+3*uu*tt*tt*c2[0]+tt**3*p3[0]).toFixed(1)+' '+(uu**3*p0[1]+3*uu*uu*tt*c1[1]+3*uu*tt*tt*c2[1]+tt**3*p3[1]).toFixed(1)}done+=dd.replace(/^M[^L]*/,'')}
+  else if(nextI<0){yx=P[n-1][0];yy=P[n-1][1]}
+  road.innerHTML=`<svg aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0c8"/><stop offset="1" stop-color="#ffb48a"/></linearGradient></defs><path d="${path}" fill="none" stroke="#30264a" stroke-width="10" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#4a3d6a" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/><path d="${done}" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(255,180,138,.45))"/></svg>`+
+  STOPS.map((s,i)=>{const c=d>=s[0]?'done':i===nextI?'next':'';const r=i%2===0;return `<button class="stop ${c} press" data-i="${i}" style="left:${P[i][0]}px;top:${P[i][1]}px" aria-label="${s[1]}"><i></i></button><div class="slab ${r?'r':'l'}" style="top:${P[i][1]}px;${r?`left:${P[i][0]+30}px`:`right:${W-P[i][0]+30}px`}"><b>${s[1]}</b><span>${c==='done'?'Reached':i===nextI?togo(s[0]-d):s[2]}</span></div>`}).join('')+
+  `<div class="you" style="left:${yx}px;top:${yy}px"><i></i><div style="${(nextI<0?n-1:nextI)%2===0?'right:26px':'left:26px'};transform:translateY(-50%)">You</div></div>`;
+ };
+ draw();if(!roadObs){roadObs=new ResizeObserver(()=>draw());roadObs.observe(road)}
+ road.onclick=e=>{const b=e.target.closest('.stop');if(!b)return;const s=STOPS[+b.dataset.i];sheet(`<p class="lbl">${s[2]}</p><h2 style="margin-top:4px">${s[1]}</h2><div class="sec"><h4>What's going on</h4><p>${s[3]}</p></div><div class="sec"><h4>What you might feel</h4><p>${s[4]}</p></div><div class="sec"><h4>What helps</h4><p>${s[5]}</p></div><button class="btn soft press" data-close style="margin-top:20px">Close</button>`)};
+ const best=Math.max(S.best,el()),tot=totalClean(),money=S.spend?Math.floor(tot/DAY/7*S.spend):null;
+ const days=x=>{const v=x/DAY;return v<1?Math.floor(x/HR)+'h':Math.floor(v)+'d'};
+ $('#stats').innerHTML=[[days(best),'Longest streak'],[days(tot),'Total clean'],[S.cravings.length,'Cravings ridden out'],[money!==null?'$'+money:Object.keys(S.checkins).length,money!==null?'Kept in your pocket':'Check-ins']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ const start=new Date(S.firstQuit||S.quit);start.setHours(0,0,0,0);
+ const nd=Math.max(1,Math.round((new Date().setHours(0,0,0,0)-start)/DAY)+1),slipD=new Set(S.slips.map(s=>new Date(s.t).toDateString()));
+ let cells='';for(let i=0;i<Math.max(28,Math.ceil(nd/7)*7);i++){const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);cells+=`<i class="${i===nd-1?'t':i<nd?(slipD.has(dt.toDateString())?'s':'c'):''}"></i>`}
+ $('#cal').innerHTML=cells;$('#calN').textContent=nd+(nd===1?' day':' days');
+ let mini='';const now=new Date();for(let i=13;i>=0;i--){const v=S.checkins[dk(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i))]?.crave;mini+=v?`<i style="height:${v*20}%"></i>`:'<i class="e" style="height:5%"></i>'}
+ $('#mini').innerHTML=mini;
+}
+$('#slip').onclick=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
+const li=ms=>{const d=new Date(ms);return dk(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+
+/* ---------- me ---------- */
+const JQ=["Most people are too busy worrying about themselves to judge you.","You can't read minds. Neither can they.","People notice you far less than it feels like. That's a well-known thing about how brains work.","Early quitting can make anxiety louder for a while. It's withdrawal talking, not the truth.","If a mate said this about themselves, what would you tell them?","Will this matter in a week? A month?","You don't need everyone to like you. You need to like you.","The fog makes everything feel like it's about you. It's lifting."];
+let jqI=Math.floor(Math.random()*JQ.length);
+const showJ=()=>{const q=$('#jq');q.classList.add('out');setTimeout(()=>{q.textContent=JQ[jqI%JQ.length];q.classList.remove('out')},250)};
+$('#jNext').onclick=()=>{jqI++;showJ();buzz()};
+const QW=['Spoke up','Said hi first','Said no to a smoke','Worked out','Got outside','Slept okay','Did something hard'];
+const MC=['#ffb48a','#b7a6ff','#8ff0c8','#ff9fb0','#ffcf9e','#a6c8ff'];
+function renderJar(drop){
+ const w=S.wins;$('#winN').textContent=w.length+(w.length===1?' win':' wins');
+ let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;
+ let m='';const N=Math.min(w.length,90);
+ for(let i=0;i<N;i++){const row=Math.floor(i/9),col=i%9,x=78+col*18+(row%2?9:0)+(r()-.5)*4,y=222-row*16+(r()-.5)*3;const last=drop&&i===N-1;m+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${MC[i%MC.length]}"${last?' class="drop"':''}/><circle cx="${(x-2.5).toFixed(1)}" cy="${(y-2.5).toFixed(1)}" r="2.4" fill="#fff" opacity=".55"${last?' class="drop"':''}/>`}
+ $('#jar').innerHTML=`<style>.drop{animation:drop .9s cubic-bezier(.3,1.4,.6,1) both}@keyframes drop{from{transform:translateY(-200px)}}@media(prefers-reduced-motion:reduce){.drop{animation:none}}</style>
+ <path d="M70 50 H230 V62 C250 70 252 90 252 110 V214 C252 234 238 242 218 242 H82 C62 242 48 234 48 214 V110 C48 90 50 70 70 62Z" fill="rgba(183,166,255,.07)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+ <rect x="64" y="34" width="172" height="18" rx="6" fill="#30264a"/>${m}
+ <path d="M62 110 V200" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>${N?'':'<text x="150" y="160" text-anchor="middle" fill="#8a7fa0" font-size="14" font-family="Inter">Drop your first win</text>'}`;
+}
+$('#qw').innerHTML=QW.map(q=>`<button class="press" data-w="${esc(q)}">${esc(q)}</button>`).join('');
+const addWin=x=>{S.wins.push({t:Date.now(),x});save();renderJar(true);buzz();toast('Into the jar')};
+$('#qw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)addWin(b.dataset.w)});
+$('#wAdd').onclick=()=>{const x=$('#wIn').value.trim();if(!x)return;$('#wIn').value='';addWin(x)};
+$('#wIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wAdd').click()});
+function renderSet(){$('#qt').value=li(quitT());$('#spend').value=S.spend||''}
+$('#saveSet').onclick=()=>{const t=new Date($('#qt').value).getTime();if(!t||t>Date.now())return toast('Pick a time in the past');if(!S.slips.length)S.firstQuit=new Date(t).toISOString();S.quit=new Date(t).toISOString();S.spend=Math.max(0,+$('#spend').value||0);S.celebrated=MSD.filter(x=>x<=(Date.now()-t)/DAY);save();renderAll();toast('Saved')};
+
+/* ---------- milestones ---------- */
+const MSD=STOPS.map(s=>s[0]);
+function milestoneCheck(){
+ const d=el()/DAY,fresh=STOPS.filter(s=>d>=s[0]&&!S.celebrated.includes(s[0]));
+ if(!fresh.length)return;fresh.forEach(s=>S.celebrated.push(s[0]));save();const s=fresh[fresh.length-1];
+ if(d-s[0]<3)setTimeout(()=>{sheet(`<div style="text-align:center;padding:10px 0"><div style="font:300 72px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--peach)">${s[1]}</div><h3 style="margin-top:10px">clean. That's real.</h3><p class="mute" style="margin-top:10px">${s[3]}</p><button class="btn press" data-close style="margin-top:20px">Keep going</button></div>`);celebrate(null)},800);
+}
+
+/* ---------- sheet, fx ---------- */
+function sheet(html,bind){$('#sheetIn').innerHTML=html;$('#sheet').classList.add('on');bind&&bind()}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
+function celebrate(from){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=$('#fx'),x=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+ let ox=innerWidth/2,oy=innerHeight*.5;if(from&&from.getBoundingClientRect){const r=from.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2}
+ const P=[];for(let i=0;i<(from?70:130);i++){const a=Math.random()*Math.PI*2,v=Math.random()*9+3;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,r:Math.random()*4+2,c:MC[i%MC.length],a:1,s:Math.random()*6})}
+ let f=0;(function run(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.3;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.a-=.012;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;x.beginPath();x.ellipse(p.x,p.y,p.r,p.r*.6,p.s+f/8,0,7);x.fill()});if(++f<90)requestAnimationFrame(run);else x.clearRect(0,0,innerWidth,innerHeight)})();
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['today','journey','me'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);if(v==='today')typeNote();if(v==='journey')renderJourney()}
+addEventListener('hashchange',route);
+function renderAll(){lastMin=-1;tick();renderMission();renderCheckin();renderWhy();renderJourney();showJ();renderJar(false);renderSet();typeNote()}
+renderAll();route();setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastMin=-1;tick();renderMission();renderCheckin()}});
+
+/* ---------- offline install + optional sync ---------- */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.includes('claude'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const sn=$('#syncNote');sn.textContent='Everything is saved on this phone only.';
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
+  const id=await user.id(),ref=db.doc('data/users/'+id+'/state');let ready=false,busy=false;
+  push=()=>{if(!ready||busy)return;busy=true;Promise.resolve(ref.set({json:JSON.stringify(S),updated:S.updated})).catch(()=>{}).finally(()=>{busy=false})};
+  ref.onSnapshot(snap=>{
+   if(snap.exists){const d=snap.data();ready=true;if((d.updated||0)>(S.updated||0)){try{S=Object.assign({},DEF,JSON.parse(d.json));if(!S.why2)S.why2=DEFWHY;S.missions=S.missions||{};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll()}else if((d.updated||0)<(S.updated||0))push()}
+   else if(!snap.metadata?.fromCache){ready=true;S.updated=S.updated||Date.now();push()}
+   sn.textContent='Synced privately to your Claude account.';
+  },()=>{});
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
