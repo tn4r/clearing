@@ -51,7 +51,9 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + var(--sat)) 20px 0;z-index:2}
 .brand{font:600 15px Sora,sans-serif;color:#fff;display:flex;gap:8px;align-items:center}
-.brand i{width:8px;height:8px;border-radius:50%;background:var(--peach);box-shadow:0 0 12px var(--peach)}
+.brand i{width:9px;height:9px;border-radius:50%;background:#ffd2b4;box-shadow:0 0 8px 2px var(--peach),0 0 22px 6px rgba(255,180,138,.45);animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{transform:scale(.85);box-shadow:0 0 6px 1px var(--peach),0 0 14px 3px rgba(255,180,138,.3)}50%{transform:scale(1.15);box-shadow:0 0 10px 3px var(--peach),0 0 30px 10px rgba(255,180,138,.5)}}
+.btn.reset{background:rgba(255,143,158,.12);color:var(--rose);border:1px solid rgba(255,143,158,.45);display:flex;gap:10px;align-items:center;justify-content:center}
 .chip{background:rgba(20,16,31,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;font-size:13px;color:#fff;font-weight:500}
 .count{position:absolute;left:0;right:0;bottom:54px;padding:0 22px;z-index:2}
 .big{font:300 clamp(96px,30vw,132px)/.85 Sora,sans-serif;letter-spacing:-.06em;display:flex;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px rgba(20,16,31,.5)}
@@ -320,7 +322,8 @@ body.quit .quit-only{display:block}
       <label class="field" for="qt">Quit time</label><input id="qt" type="datetime-local">
       <label class="field" for="spend">Weekly spend on weed ($), to count money saved</label><input id="spend" type="number" inputmode="decimal" min="0" placeholder="0">
       <button class="btn mint press" id="saveSet" style="margin-top:24px">Save</button>
-      <button class="btn soft press" id="fresh2" style="margin-top:12px">Start my quit now</button>
+      <button class="btn press reset" id="slip2" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>I slipped. Reset my streak</button>
+      <p class="lbl" style="margin-top:8px;text-align:center">Your longest streak and total clean time are kept.</p>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
     </div>
   </div>
@@ -431,7 +434,7 @@ $('#tMinus').onclick=()=>{S.target=Math.max(1,S.target-1);save();renderAll()};
 $('#tPlus').onclick=()=>{S.target=Math.min(7,S.target+1);save();renderAll()};
 $('#editRules').onclick=editRules;
 function startNow(){sheet(`<h2>Start fresh from right now?</h2><p class="mute" style="margin-top:8px">Your streak restarts from this moment. Your longest streak and total clean time are kept.</p><button class="btn press" id="fOk" style="margin-top:20px">Start my quit now</button><button class="btn soft press" data-close style="margin-top:10px">Not yet</button>`,()=>{$('#fOk').onclick=()=>{const t=Date.now(),len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();scrollTo(0,0);location.hash='today';toast('Day 1 starts now');celebrate(null)}})}
-$('#fresh').onclick=startNow;$('#fresh2').onclick=startNow;
+$('#fresh').onclick=startNow;
 
 /* ---------- scene ---------- */
 const scene=$('#scene');let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -641,7 +644,8 @@ function renderJourney(){
   $('#stats').innerHTML=[[clearTotal(),'Clear days total'],[longestRun()+'d','Longest clear run'],[um,'Uses this month'],[S.uses.length?Math.round(kept/S.uses.length*100)+'%':'–','Rules kept']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('')}
  const us=useSet(),c2=[...document.querySelectorAll('#cal i')],st=startDay();c2.forEach((c,i)=>{const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i);if(us.has(dk(d))&&!c.classList.contains('t'))c.className='s'});
 }
-$('#slip').onclick=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
+const slipSheet=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
+$('#slip').onclick=slipSheet;$('#slip2').onclick=slipSheet;
 const li=ms=>{const d=new Date(ms);return dk(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
 
 /* ---------- me ---------- */
