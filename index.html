@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clearing</title>
-<meta name="claude:search" content="A companion app for quitting cannabis that counts a clean streak live under a dawn sky whose fog lifts as days add up. It has a daily note and mission, a drag-to-answer check-in with a changing face, moon and wave, swipeable reason cards, a full-screen breathing mode for cravings, a winding road of milestones, a win jar and quick support contacts. Dark, calm, mobile-first, like a habit or sobriety tracker.">
+<meta name="claude:search" content="A companion app for cutting down or quitting cannabis that counts clear days per week or a clean streak under a dawn sky whose fog lifts as days add up. It has a daily note and mission, a drag-to-answer check-in with a changing face, moon and wave, swipeable reason cards, a full-screen breathing mode for cravings, a winding road of milestones, a win jar and quick support contacts. Dark, calm, mobile-first, like a habit or sobriety tracker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -193,6 +193,47 @@ nav a.on svg{stroke:var(--peach)}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 input[type=datetime-local]{min-width:0}
+.week{display:flex;gap:8px;margin-top:14px}
+.week i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal;color:rgba(255,255,255,.75);background:rgba(20,16,31,.4);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.week i.c{background:linear-gradient(135deg,#a6f5d6,#6fdcb2);color:#0f2a20;border-color:transparent}
+.week i.u{background:rgba(255,143,158,.9);color:#3a1018;border-color:transparent}
+.week i.t{border:2px solid var(--peach);color:#fff}
+.week i.t.c{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--peach)}
+.cap{font-size:13px;color:rgba(255,255,255,.75);margin-top:8px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.status{font:400 24px/1.2 Sora,sans-serif;margin-top:10px}
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.rules span{display:flex;gap:8px;align-items:center;background:rgba(183,166,255,.1);border:1px solid rgba(183,166,255,.25);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:500}
+.rules span::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--lilac);flex:none}
+.tog{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tog button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;min-height:48px;text-align:left;font-size:15px;font-weight:500}
+.tog button.on{background:rgba(183,166,255,.18);border-color:var(--lilac);color:#fff}
+.dayp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.dayp button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600}
+.dayp button.on{background:var(--peach);color:#2a1420;border-color:var(--peach)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.25);border-radius:16px;padding:4px;margin-top:14px}
+.seg button{border:0;background:none;min-height:46px;border-radius:12px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--s3);color:var(--ink)}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-top:16px;background:rgba(255,255,255,.04);border-radius:16px;padding:8px 8px 8px 16px}
+.stepper b{font:400 26px Sora,sans-serif}
+.stepper button{width:46px;height:46px;border-radius:12px;border:0;background:var(--s3);font-size:22px}
+.hours{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-top:16px}
+.hours div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.hours i{width:100%;border-radius:8px 8px 3px 3px;background:var(--s3);min-height:4px;transition:height .8s var(--ease)}
+.hours i.pk{background:linear-gradient(var(--peach),#e07a8f)}
+.hours span{font-size:11px;color:var(--mute);white-space:nowrap}
+.wkb{display:grid;grid-template-columns:repeat(8,minmax(0,40px));justify-content:start;gap:8px;align-items:end;height:120px;position:relative;margin-top:16px}
+.wkb div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wkb i{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(#a6f5d6,#5fc9a0)}
+.wkb i.lo{background:var(--s3)}
+.wkb span{font-size:11px;color:var(--mute)}
+.deal{border-radius:26px;padding:26px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(150deg,#ffb48a,#b7a6ff);color:#1c1028;margin:6px 0 16px;transition:transform .45s var(--spring),opacity .3s}
+.deal.out{transform:translateX(-30px) rotate(-3deg);opacity:0}
+.deal b{font:400 28px/1.15 Sora,sans-serif;letter-spacing:-.02em}
+.deal p{margin-top:8px;opacity:.8;font-size:15px}
+.cut-only,.quit-only{display:none}
+body.cut .cut-only{display:block}
+body.quit .quit-only{display:block}
 </style>
 </head>
 <body>
@@ -207,12 +248,16 @@ input[type=datetime-local]{min-width:0}
     <div class="count">
       <div class="big"><span id="bigN">0</span><small id="bigL">days clean</small></div>
       <div class="clock" id="clock"></div>
+      <div class="cap" id="cap"></div>
+      <div class="week cut-only" id="weekDots" style="display:none"></div>
     </div>
   </div>
   <div class="pad stack">
     <div class="note"><div class="ava" aria-hidden="true"></div><div class="bubble" id="note" aria-live="polite"></div></div>
 
-    <div class="card mission" id="mission"></div>
+    <div class="card cut-only" id="todayCard"></div>
+    <div class="card cut-only" id="rulesCard"></div>
+    <div class="card mission quit-only" id="mission"></div>
 
     <div class="card" id="checkin"></div>
   </div>
@@ -223,11 +268,14 @@ input[type=datetime-local]{min-width:0}
 <!-- ============ JOURNEY ============ -->
 <section class="view" id="v-journey">
   <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
-    <div><h2>Your road</h2><p class="mute" style="margin-top:6px">Tap any stop to see what's going on at that point.</p></div>
-    <div class="road" id="road"></div>
+    <div class="quit-only"><h2>Your road</h2><p class="mute" style="margin-top:6px">Tap any stop to see what's going on at that point.</p></div>
+    <div class="road quit-only" id="road"></div>
+    <div class="cut-only"><h2>Your weeks</h2><p class="mute" style="margin-top:6px">Clear days add up. A used day never wipes them.</p></div>
+    <div class="card cut-only"><div class="row between"><h3>Clear days per week</h3><span class="lbl" id="wkT"></span></div><div class="wkb" id="wkb"></div></div>
     <div class="stats" id="stats"></div>
+    <div class="card"><div class="row between"><h3>When it hits</h3><span class="lbl" id="hrsN"></span></div><p class="lbl" style="margin-top:4px" id="hrsP"></p><div class="hours" id="hours"></div></div>
     <div class="card">
-      <div class="row between"><h3>Every clean day</h3><span class="lbl" id="calN"></span></div>
+      <div class="row between"><h3>Every day so far</h3><span class="lbl" id="calN"></span></div>
       <div class="cal" id="cal" style="margin-top:14px"></div>
     </div>
     <div class="card">
@@ -235,7 +283,7 @@ input[type=datetime-local]{min-width:0}
       <p class="lbl" style="margin-top:4px">From your check-ins. Watch them shrink.</p>
       <div class="mini" id="mini" style="margin-top:14px"></div>
     </div>
-    <div style="text-align:center"><button class="link" id="slip">Had a slip? Reset honestly</button></div>
+    <div style="text-align:center" class="quit-only"><button class="link" id="slip">Had a slip? Reset honestly</button></div>
   </div>
 </section>
 
@@ -243,6 +291,11 @@ input[type=datetime-local]{min-width:0}
 <section class="view" id="v-me">
   <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
     <h2>Me</h2>
+    <div class="card"><h3>My plan</h3><p class="mute" style="margin-top:6px;font-size:15px" id="planTxt"></p>
+      <div class="seg" role="tablist"><button id="mCut" role="tab">Cut down</button><button id="mQuit" role="tab">Quit fully</button></div>
+      <div class="cut-only"><div class="stepper"><span>Clear days a week</span><div class="row"><button id="tMinus" aria-label="Fewer">−</button><b id="tVal">5</b><button id="tPlus" aria-label="More">+</button></div></div>
+      <button class="btn soft press" id="editRules" style="margin-top:14px">Edit my rules</button></div>
+    </div>
     <div class="card judge">
       <p class="lbl">Feeling judged?</p>
       <div class="q" id="jq"></div>
@@ -300,13 +353,14 @@ const DAY=864e5,HR=36e5,KEY='clearing.v1';
 const OLDWHY=['Get my confidence back','Stop stressing what people think','Say what I actually think','Stop feeling like a bum','Clear head in the morning'];
 const DEFWHY=[['Confident again','Walking into a room without overthinking it.'],['Unbothered','What people think of me is their business.'],['Heard','Saying what I actually think, out loud.'],['Moving','Doing things, not sitting around waiting.'],['Clear','Waking up sharp, not foggy.']];
 const Q0='2026-12-10T23:25:00+11:00';
-const DEF={v:3,quit:Q0,firstQuit:Q0,best:0,slips:[],checkins:{},cravings:[],wins:[],why2:DEFWHY,missions:{},spend:0,celebrated:[],updated:0};
+const DEF={v:4,mode:'cut',target:5,rules:['evening','alone','bored','wait'],okDays:[5,6],uses:[],hitWeeks:[],quit:Q0,firstQuit:Q0,best:0,slips:[],checkins:{},cravings:[],wins:[],why2:DEFWHY,missions:{},spend:0,celebrated:[],updated:0};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=Object.assign({},DEF)}
 if(window.claude?.hot?.data?.quit)S=Object.assign({},DEF,window.claude.hot.data);
 window.claude?.hot?.snapshot?.(()=>S);
 if(!S.why2){S.why2=(S.why&&JSON.stringify(S.why)!==JSON.stringify(OLDWHY))?S.why.map(w=>[w,'']):DEFWHY}
 S.missions=S.missions||{};S.checkins=S.checkins||{};
+if(!S.cutInit){S.cutInit=1;S.mode='cut';S.target=S.target||5;S.rules=S.rules||DEF.rules;S.okDays=S.okDays||DEF.okDays;S.uses=S.uses||[];S.hitWeeks=S.hitWeeks||[]}
 if(!S.qfix){S.qfix=1;if(!S.slips.length&&/^2026-12-10T(23:45|12:45)/.test(String(S.quit))){S.quit=Q0;S.firstQuit=Q0}}
 let push=()=>{};
 const save=()=>{S.updated=Date.now();S.cravings=S.cravings.slice(-300);S.wins=S.wins.slice(-300);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
@@ -319,13 +373,69 @@ const totalClean=()=>el()+S.slips.reduce((a,s)=>a+Math.max(0,s.len||0),0);
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
+/* ---------- cut-down model ---------- */
+const DN=['M','T','W','T','F','S','S'],DNL=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const RULES=[['evening','Never before 6 PM'],['alone','Never alone'],['bored','Not out of boredom. Kit first'],['wait','Wait 30 min, then decide'],['one','One session, max'],['days','Only on my set days'],['before','Never before sport, work or plans']];
+const cut=()=>S.mode==='cut';
+const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const startDay=()=>dayStart(S.firstQuit||S.quit);
+const useSet=()=>new Set([dk(new Date(S.firstQuit||S.quit)),...S.uses.map(u=>dk(new Date(u.t))),...S.slips.map(s=>dk(new Date(s.t)))]);
+const usedToday=()=>useSet().has(today());
+const monday=d=>{const x=dayStart(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+function allDays(){const out=[],st=startDay(),t=dayStart(Date.now());for(let d=new Date(st);d<=t;d.setDate(d.getDate()+1))out.push(dk(d));return out}
+function weekInfo(off=0){const m=monday(Date.now());m.setDate(m.getDate()-7*off);const us=useSet(),st=startDay(),t=dayStart(Date.now());let clear=0;const cells=[];
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=dk(d);let c='';if(d<st)c='pre';else if(d>t)c='';else if(us.has(k))c='u';else{c='c';clear++}if(+d===+t)c+=' t';cells.push(c)}return{clear,cells,m}}
+function clearTotal(){const us=useSet();return allDays().filter(k=>!us.has(k)).length}
+function longestRun(){const us=useSet();let b=0,c=0;for(const k of allDays()){if(us.has(k))c=0;else b=Math.max(b,++c)}return b}
+function events(){return[...S.cravings.map(c=>c.t),...S.uses.map(u=>u.t),...S.slips.map(s=>s.t)].filter(Boolean)}
+function danger(){const ev=events(),b=new Array(8).fill(0);ev.forEach(t=>b[Math.floor(new Date(t).getHours()/3)]++);const mx=Math.max(...b);return{b,n:ev.length,peak:ev.length>=4?b.indexOf(mx):-1}}
+const BLK=['12–3 AM','3–6 AM','6–9 AM','9 AM–12','12–3 PM','3–6 PM','6–9 PM','9 PM–12'];
+const KIT=[["Get in the water","Beach, pool, river, even a cold shower. 30 minutes and your head resets."],["Sweat it out","Gym, run, shoot hoops, kick a ball. Headphones in, phone on airplane."],["Cook something real","Not snacks. Pick a recipe you've never made and make it properly."],["Learn 30 seconds of something","A song on guitar, a trick, a combo, a dance. Just 30 seconds of it."],["See someone who doesn't smoke","Text them now. A walk, food, anything that gets you out of the house."],["Ride somewhere new","Bike, skate or walk to a place you've never been. Take one photo there."],["Make something","Draw, film, make a beat, edit a clip. Doesn't have to be good."],["Fix your space","Clean and rearrange your room. Ten minutes in, you'll keep going."],["Play with people","A game with mates online counts. Better if it's in person."],["Do future you a favour","Apply for a casual shift, sort an assignment, book something for next week."],["Get out of the house","Shops, library, beach, anywhere. The craving lives in your room more than you think."],["Wait it out with the wave","Hit Craving, do 10 minutes of breathing, then decide."]];
+let kitI=Math.floor(Math.random()*KIT.length);
+function openKit(){const show=()=>{const k=KIT[kitI%KIT.length];return `<div class="deal" id="deal"><b>${k[0]}</b><p>${k[1]}</p></div>`};
+ sheet(`<p class="lbl">Boredom kit</p><h2 style="margin-top:4px">Bored? Do this instead.</h2>${show()}<div class="row"><button class="btn soft press" id="kNext">Deal another</button><button class="btn mint press" id="kDo">I'll do it</button></div>`,()=>{
+  $('#kNext').onclick=()=>{const d=$('#deal');d.classList.add('out');buzz();setTimeout(()=>{kitI++;d.outerHTML=show()},280)};
+  $('#kDo').onclick=()=>{S.wins.push({t:Date.now(),x:'Beat boredom: '+KIT[kitI%KIT.length][0]});save();closeSheet();toast('Into the win jar');celebrate(null)}})}
+function logUse(){
+ if(usedToday())return toast('Already logged today');
+ sheet(`<h2>Logged. No reset.</h2><p class="mute" style="margin-top:8px">Your clear days this week stay. One thing:</p><h3 style="margin-top:18px">Did you stick to your rules?</h3><div class="row" style="margin-top:14px"><button class="btn mint press" id="kY">Yes</button><button class="btn soft press" id="kN">Not really</button></div><button class="link" data-close style="width:100%;margin-top:8px">Cancel</button>`,()=>{
+  const go=k=>{const t=Date.now();S.best=Math.max(S.best,t-quitT());S.uses.push({t,kept:k});S.quit=new Date(t).toISOString();save();closeSheet();renderAll();toast(k?'Rules kept. That counts.':'Noted. Tomorrow is a clear day.')};
+  $('#kY').onclick=()=>go(true);$('#kN').onclick=()=>go(false)})}
+function editRules(){
+ const sel=new Set(S.rules),days=new Set(S.okDays);
+ sheet(`<p class="lbl">Set these while you're sober</p><h2 style="margin-top:4px">My rules</h2><div class="tog" id="rT">${RULES.map(r=>`<button class="${sel.has(r[0])?'on':''}" data-r="${r[0]}">${r[1]}</button>`).join('')}</div><div id="dWrap" style="${sel.has('days')?'':'display:none'}"><p class="lbl" style="margin-top:18px">My set days</p><div class="dayp" id="dP">${DNL.map((d,i)=>`<button class="${days.has(i)?'on':''}" data-d="${i}">${d.slice(0,2)}</button>`).join('')}</div></div><button class="btn press" id="rSave" style="margin-top:22px">Save rules</button>`,()=>{
+  $('#rT').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on');$('#dWrap').style.display=sel.has('days')?'':'none';buzz()};
+  $('#dP').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=+b.dataset.d;days.has(k)?days.delete(k):days.add(k);b.classList.toggle('on')};
+  $('#rSave').onclick=()=>{S.rules=RULES.map(r=>r[0]).filter(k=>sel.has(k));S.okDays=[...days].sort();save();closeSheet();renderAll();toast('Rules saved')}})}
+const offDay=()=>S.rules.includes('days')&&!S.okDays.includes((new Date().getDay()+6)%7);
+function renderCut(){
+ document.body.classList.toggle('cut',cut());document.body.classList.toggle('quit',!cut());
+ $('#weekDots').style.display=cut()?'flex':'none';
+ const w=weekInfo();$('#weekDots').innerHTML=w.cells.map((c,i)=>`<i class="${c.replace('pre','')}">${DN[i]}</i>`).join('');
+ const used=usedToday(),hr=new Date().getHours();
+ $('#todayCard').innerHTML=`<p class="lbl">Today</p><p class="status">${used?'Logged today. Tomorrow starts clear.':offDay()?'A clear day, by your own rules.':hr<18&&S.rules.includes('evening')?'Clear so far. Nothing before 6 PM.':'Clear so far. Your call, your rules.'}</p><div class="acts"><button class="btn press" id="bKit">I'm bored</button><button class="btn soft press" id="bUse">${used?'Logged':'Log a use'}</button></div>`;
+ $('#bKit').onclick=openKit;$('#bUse').onclick=logUse;
+ const rs=RULES.filter(r=>S.rules.includes(r[0])).map(r=>r[0]==='days'?`Only on ${S.okDays.map(d=>DNL[d]).join(', ')||'no days'}`:r[1]);
+ $('#rulesCard').innerHTML=`<div class="row between"><h3>My rules</h3><button class="link" id="rEdit" style="min-height:0">Edit</button></div><div class="rules">${rs.map(r=>`<span>${esc(r)}</span>`).join('')||'<p class="mute">No rules yet. Set a few while you are sober.</p>'}</div>`;
+ $('#rEdit').onclick=editRules;
+ $('#mCut').classList.toggle('on',cut());$('#mQuit').classList.toggle('on',!cut());$('#tVal').textContent=S.target;
+ $('#planTxt').textContent=cut()?`Aim for ${S.target} clear days a week, with rules you set sober. A used day never resets your progress.`:'Every day clear. Your streak counts from your last use.';
+ if(cut()&&w.clear>=S.target){const wk=dk(w.m);if(!S.hitWeeks.includes(wk)){S.hitWeeks.push(wk);save();setTimeout(()=>{sheet(`<div style="text-align:center;padding:10px 0"><div style="font:300 72px/1 Sora,sans-serif;color:var(--mint)">${w.clear}/${S.target}</div><h3 style="margin-top:10px">Weekly target hit.</h3><p class="mute" style="margin-top:10px">That's the plan working. Anything extra this week is a bonus.</p><button class="btn press" data-close style="margin-top:20px">Nice</button></div>`);celebrate(null)},900)}}
+}
+$('#mCut').onclick=()=>{S.mode='cut';save();renderAll()};
+$('#mQuit').onclick=()=>{S.mode='quit';save();renderAll();toast('Quit fully. Streak counts from your last use.')};
+$('#tMinus').onclick=()=>{S.target=Math.max(1,S.target-1);save();renderAll()};
+$('#tPlus').onclick=()=>{S.target=Math.min(7,S.target+1);save();renderAll()};
+$('#editRules').onclick=editRules;
+
 /* ---------- scene ---------- */
 const scene=$('#scene');let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const stars=[];for(let i=0;i<140;i++)stars.push([rnd()*400,rnd()*230,rnd()*1.2+.4,rnd()]);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.substr(i,2),16),parseInt(b.substr(i,2),16),t)).toString(16).padStart(2,'0')).join('');
 function drawScene(){
- const d=el()/DAY,p=Math.min(1,Math.log(1+d)/Math.log(91)),lit=Math.min(140,Math.max(1,Math.ceil(d)));
+ let d=el()/DAY,p=Math.min(1,Math.log(1+d)/Math.log(91)),lit=Math.min(140,Math.max(1,Math.ceil(d)));
+ if(cut()){const ad=allDays().slice(-30),us=useSet(),cl=ad.filter(k=>!us.has(k)).length;p=Math.min(1,cl/30*.9+.06);lit=Math.min(140,Math.max(1,clearTotal()))}
  const sunY=lerp(300,150,p),fog=1-p*.85;
  let st='';stars.forEach((s,i)=>{const on=i<lit;st+=`<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${(s[2]*(on?1.7:1)).toFixed(2)}" fill="${on?'#fff1dc':'#fff'}" opacity="${((1-p*.6)*(on?.65+s[3]*.35:.1+s[3]*.15)).toFixed(2)}"${on?` class="tw" style="animation-delay:${(s[3]*4).toFixed(2)}s"`:''}/>`});
  scene.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix('#0d0a1a','#3b3a7a',p)}"/><stop offset=".62" stop-color="${mix('#2e1f4a','#c97a9a',p)}"/><stop offset="1" stop-color="${mix('#6a3a5a','#ffc79a',p)}"/></linearGradient>
@@ -346,14 +456,22 @@ function drawScene(){
 let lastMin=-1;
 function tick(){
  const e=el(),d=Math.floor(e/DAY),h=Math.floor(e%DAY/HR),m=Math.floor(e%HR/6e4),s=Math.floor(e%6e4/1e3);
- if(d<1){$('#bigN').textContent=h;$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{$('#bigN').textContent=d;$('#bigL').textContent=d===1?'day clean':'days clean'}
+ if(cut()){const w=weekInfo();$('#bigN').textContent=w.clear;$('#bigL').textContent=`of ${S.target} clear days this week`;$('#cap').textContent='since last use';$('#dayChip').textContent='Cut-down plan'}
+ else{$('#cap').textContent='';$('#dayChip').textContent='Day '+(d+1);if(d<1){$('#bigN').textContent=h;$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{$('#bigN').textContent=d;$('#bigL').textContent=d===1?'day clean':'days clean'}}
  $('#clock').innerHTML=[[d,'days'],[pad(h),'hrs'],[pad(m),'min'],[pad(s),'sec']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
- $('#dayChip').textContent='Day '+(d+1);
- const mm=Math.floor(e/6e4);if(mm!==lastMin){lastMin=mm;drawScene();milestoneCheck()}
+ const mm=Math.floor(e/6e4);if(mm!==lastMin){lastMin=mm;drawScene();if(!cut())milestoneCheck()}
 }
 
 /* ---------- companion note ---------- */
+function headsUp(){const g=danger();if(g.peak<0)return '';const hb=Math.floor(new Date().getHours()/3);return (hb===g.peak||hb===(g.peak+7)%8)?`Heads-up: ${BLK[g.peak]} is usually when it hits you. Have a plan for it. `:''}
 function noteText(){
+ if(cut()){const hr=new Date().getHours(),w=weekInfo();let t;
+  if(usedToday())t="Logged, and that's not a reset. Your week still counts, and tomorrow starts clear.";
+  else if(offDay())t="Today's a clear day by your own rules. You made them sober, so trust that version of you.";
+  else if(w.clear>=S.target)t=`You've already hit ${S.target} clear days this week. Everything from here is a bonus.`;
+  else if(hr>=18)t="Evening's here, and so is the usual pull. If it's boredom talking, hit I'm bored before anything else.";
+  else t=`Holidays are the hard part: more time, more people, less structure. ${S.target-w.clear} more clear day${S.target-w.clear===1?'':'s'} gets you to your target this week.`;
+  return headsUp()+t}
  const d=Math.floor(el()/DAY),hr=new Date().getHours();
  const y=new Date(Date.now()-DAY),yc=S.checkins[dk(y)];
  let a=hr<5?"Late nights are when cravings hit hardest. ":hr<12?"Morning. ":hr<18?"":"Evening's here. ";
@@ -369,7 +487,7 @@ function noteText(){
   [1e9,"You've built something real. Keep showing up for the version of you that's on those cards."]];
  let t=by.find(x=>d<x[0])[1];
  if(yc&&yc.crave>=4&&d<30)t+=" Yesterday's cravings were strong, so plan tonight before it arrives.";
- return a+t;
+ return headsUp()+a+t;
 }
 let typer;
 function typeNote(){
@@ -449,6 +567,7 @@ $('#editWhy').onclick=editWhy;
 const LINES=["It's a wave. It rises, peaks, and falls on its own.","You don't have to fight it. Just don't follow it.","Notice where you feel it. Chest? Hands? Just notice.","Think about tomorrow morning. Clear head, or reset counter?","This feeling has passed every single time before.","It's peaking now. Stay with it.","Every craving you ride out makes the next one weaker.","Still here. Still clean. Keep breathing."];
 let rideI,rideEnd,rideStart,breathI;
 function openRide(){
+ S.cravings.push({t:Date.now(),tap:1});save();
  $('#ride').classList.add('on');rideStart=Date.now();rideEnd=Date.now()+6e5;let li=0;$('#rideLine').textContent=LINES[0];
  const orb=$('#orb');let inhale=true;
  const br=()=>{inhale=!inhale;orb.style.transitionDuration=(inhale?4:6)+'s';orb.style.transform=`scale(${inhale?1:.6})`;$('#orbB').textContent=inhale?'Breathe in':'Breathe out';$('#orbS').textContent=inhale?'through your nose':'slow, through your mouth';clearTimeout(breathI);breathI=setTimeout(br,inhale?4000:6000)};
@@ -460,7 +579,7 @@ function openRide(){
 function closeRide(done){
  clearInterval(rideI);clearTimeout(breathI);$('#ride').classList.remove('on');
  const secs=(Date.now()-rideStart)/1e3;
- if(done||secs>45){S.cravings.push({t:Date.now(),secs:Math.round(secs)});save();toast(`Craving #${S.cravings.length} beaten`);celebrate(null);renderJourney()}
+ if(done||secs>45){const c=S.cravings[S.cravings.length-1];if(c){c.secs=Math.round(secs);c.beat=1}save();toast(`Craving #${S.cravings.filter(x=>x.beat||!x.tap).length} beaten`);celebrate(null);renderJourney()}
 }
 $('#sos').onclick=openRide;$('#rideX').onclick=()=>closeRide(false);
 
@@ -500,13 +619,22 @@ function renderJourney(){
  road.onclick=e=>{const b=e.target.closest('.stop');if(!b)return;const s=STOPS[+b.dataset.i];sheet(`<p class="lbl">${s[2]}</p><h2 style="margin-top:4px">${s[1]}</h2><div class="sec"><h4>What's going on</h4><p>${s[3]}</p></div><div class="sec"><h4>What you might feel</h4><p>${s[4]}</p></div><div class="sec"><h4>What helps</h4><p>${s[5]}</p></div><button class="btn soft press" data-close style="margin-top:20px">Close</button>`)};
  const best=Math.max(S.best,el()),tot=totalClean(),money=S.spend?Math.floor(tot/DAY/7*S.spend):null;
  const days=x=>{const v=x/DAY;return v<1?Math.floor(x/HR)+'h':Math.floor(v)+'d'};
- $('#stats').innerHTML=[[days(best),'Longest streak'],[days(tot),'Total clean'],[S.cravings.length,'Cravings ridden out'],[money!==null?'$'+money:Object.keys(S.checkins).length,money!==null?'Kept in your pocket':'Check-ins']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ $('#stats').innerHTML=[[days(best),'Longest streak'],[days(tot),'Total clean'],[S.cravings.filter(x=>x.beat||!x.tap).length,'Cravings ridden out'],[money!==null?'$'+money:Object.keys(S.checkins).length,money!==null?'Kept in your pocket':'Check-ins']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
  const start=new Date(S.firstQuit||S.quit);start.setHours(0,0,0,0);
  const nd=Math.max(1,Math.round((new Date().setHours(0,0,0,0)-start)/DAY)+1),slipD=new Set(S.slips.map(s=>new Date(s.t).toDateString()));
  let cells='';for(let i=0;i<Math.max(28,Math.ceil(nd/7)*7);i++){const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);cells+=`<i class="${i===nd-1?'t':i<nd?(slipD.has(dt.toDateString())?'s':'c'):''}"></i>`}
  $('#cal').innerHTML=cells;$('#calN').textContent=nd+(nd===1?' day':' days');
  let mini='';const now=new Date();for(let i=13;i>=0;i--){const v=S.checkins[dk(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i))]?.crave;mini+=v?`<i style="height:${v*20}%"></i>`:'<i class="e" style="height:5%"></i>'}
  $('#mini').innerHTML=mini;
+ const g=danger(),mx=Math.max(1,...g.b);
+ $('#hours').innerHTML=g.b.map((v,i)=>`<div><i class="${i===g.peak?'pk':''}" style="height:${Math.max(4,v/mx*80)}px"></i><span>${['12a','3a','6a','9a','12p','3p','6p','9p'][i]}</span></div>`).join('');
+ $('#hrsN').textContent=g.n+(g.n===1?' moment':' moments');
+ $('#hrsP').textContent=g.peak<0?'Fills in by itself every time you tap Craving or log a use. No extra logging.':`Your toughest window: ${BLK[g.peak]}. Plan something for it.`;
+ let wk='';const nW=Math.min(7,Math.round((monday(Date.now())-monday(startDay()))/(7*DAY)));for(let o=nW;o>=0;o--){const w=weekInfo(o),lab=o?w.m.getDate()+'/'+(w.m.getMonth()+1):'Now';wk+=`<div><i class="${w.clear<S.target?'lo':''}" style="height:${Math.max(4,w.clear/7*90)}px"></i><span>${lab}</span></div>`}
+ $('#wkb').innerHTML=wk;$('#wkT').textContent='Target '+S.target;
+ if(cut()){const um=S.uses.filter(u=>new Date(u.t).getMonth()===new Date().getMonth()).length,kept=S.uses.filter(u=>u.kept).length;
+  $('#stats').innerHTML=[[clearTotal(),'Clear days total'],[longestRun()+'d','Longest clear run'],[um,'Uses this month'],[S.uses.length?Math.round(kept/S.uses.length*100)+'%':'–','Rules kept']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('')}
+ const us=useSet(),c2=[...document.querySelectorAll('#cal i')],st=startDay();c2.forEach((c,i)=>{const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i);if(us.has(dk(d))&&!c.classList.contains('t'))c.className='s'});
 }
 $('#slip').onclick=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
 const li=ms=>{const d=new Date(ms);return dk(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -588,12 +716,12 @@ function celebrate(from){
 const VIEWS=['today','journey','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);if(v==='today')typeNote();if(v==='journey')renderJourney();if(v==='me')renderJar(false);else cancelAnimationFrame(jarRaf)}
 addEventListener('hashchange',route);
-function renderAll(){lastMin=-1;tick();renderMission();renderCheckin();renderWhy();renderJourney();showJ();renderJar(false);renderSet();typeNote()}
+function renderAll(){lastMin=-1;renderCut();tick();renderMission();renderCheckin();renderWhy();renderJourney();showJ();renderJar(false);renderSet();typeNote()}
 renderAll();route();setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastMin=-1;tick();renderMission();renderCheckin()}});
 
 /* ---------- offline install + optional sync ---------- */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.includes('claude'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.includes('claude')){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(e){}
 const sn=$('#syncNote');sn.textContent='Everything is saved on this phone only.';
 (async()=>{
  try{
