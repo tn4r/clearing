@@ -124,7 +124,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .slab span{font-size:13px;color:var(--mute)}
 .slab.r{text-align:left}
 .slab.l{text-align:right}
-.you{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.you{position:absolute;transform:translate(-50%,-50%);z-index:2;cursor:pointer}
 .you i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,180,138,.5),0 0 24px var(--peach)}
 .you div{position:absolute;top:50%;background:var(--peach);color:#2a1420;font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(255,180,138,.7)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -248,6 +248,25 @@ body.quit .quit-only{display:block}
 .btn:active,.qw button:active,.sos:active{box-shadow:0 0 0 4px rgba(255,255,255,.08),0 0 24px rgba(255,180,138,.35)}
 .top .brand,.top .chip,.count{text-shadow:0 1px 12px rgba(10,8,20,.45)}
 .cap{font-weight:500}
+.now{background:linear-gradient(160deg,#3a2540,#221a35 70%);border-color:rgba(255,180,138,.25)}
+.now h2{font-size:34px}
+.nextph{margin-top:20px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;gap:2px}
+.nextph span{font-size:13px;color:var(--mute)}
+.nextph b{font-weight:600}
+#scene.bloom{animation:bloom 2.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes bloom{0%{transform:none}35%{transform:scale(1.12);filter:brightness(1.18) saturate(1.2)}100%{transform:none;filter:none}}
+.bloomCard{position:fixed;left:50%;top:calc(16px + var(--sat));transform:translate(-50%,-140%);z-index:92;width:min(360px,calc(100% - 32px));background:rgba(28,22,43,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,214,140,.35);border-radius:22px;padding:16px 18px;box-shadow:0 20px 50px -10px rgba(0,0,0,.7),0 0 40px rgba(255,214,140,.15);transition:transform .7s var(--spring)}
+.bloomCard.on{transform:translate(-50%,0)}
+.bloomCard b{display:block;font:400 24px Sora,sans-serif;margin:4px 0}
+.bloomCard span{font-size:14px;color:var(--mute)}
+.brand .nm{display:none;align-items:center;gap:4px;font:500 12px Inter,sans-serif;font-style:normal;color:#ffd9b8;background:rgba(255,180,138,.14);border:1px solid rgba(255,180,138,.3);border-radius:99px;padding:3px 8px;margin-left:6px}
+body.night .brand .nm{display:inline-flex}
+.nightveil{position:fixed;inset:0;pointer-events:none;z-index:85;background:rgba(255,140,60,.12);mix-blend-mode:multiply;opacity:0;transition:opacity 2.5s ease}
+.nightveil::after{content:'';position:absolute;inset:0;background:rgba(8,4,2,.16)}
+body.night .nightveil{opacity:1}
+body.night{--ink:#f1e4d6;--mute:#ad9f93;--peach:#f2a57f;--mint:#86dcb8}
+body.night .sos::before{animation:none}
+body.night .brand i{animation-duration:5s}
 </style>
 </head>
 <body>
@@ -258,7 +277,7 @@ body.quit .quit-only{display:block}
   <div class="hero">
     <svg id="scene" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
     <div class="topshade"></div><div class="shade"></div>
-    <div class="top"><span class="brand"><i></i>Clearing</span><span class="chip" id="dayChip">Day 1</span></div>
+    <div class="top"><span class="brand"><i></i>Clearing<em class="nm">Night</em></span><span class="chip" id="dayChip">Day 1</span></div>
     <div class="count">
       <div class="big"><span id="bigN">0</span><small id="bigL">days clean</small></div>
       <div class="clock" id="clock"></div>
@@ -283,6 +302,7 @@ body.quit .quit-only{display:block}
 <!-- ============ JOURNEY ============ -->
 <section class="view" id="v-journey">
   <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
+    <div class="card now quit-only" id="nowCard"></div>
     <div class="quit-only"><h2>Your road</h2><p class="mute" style="margin-top:6px">Tap any stop to see what's going on at that point.</p></div>
     <div class="road quit-only" id="road"></div>
     <div class="cut-only"><h2>Your weeks</h2><p class="mute" style="margin-top:6px">Clear days add up. A used day never wipes them.</p></div>
@@ -337,6 +357,7 @@ body.quit .quit-only{display:block}
       <button class="btn press reset" id="slip2" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>I slipped. Reset my streak</button>
       <p class="lbl" style="margin-top:8px;text-align:center">Your longest streak and total clean time are kept.</p>
       <div class="stepper" style="margin-top:20px"><span>Sounds on wins and milestones</span><div class="seg" style="margin:0;width:130px"><button id="sOn">On</button><button id="sOff">Off</button></div></div>
+      <div class="stepper" style="margin-top:12px"><span>Night mode after 10 PM</span><div class="seg" style="margin:0;width:130px"><button id="nOn">On</button><button id="nOff">Off</button></div></div>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
     </div>
   </div>
@@ -361,6 +382,8 @@ body.quit .quit-only{display:block}
 
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
+<div class="bloomCard" id="bloomCard" role="status"></div>
+<div class="nightveil" aria-hidden="true"></div>
 <canvas id="fx"></canvas>
 
 <script>
@@ -446,7 +469,7 @@ $('#mQuit').onclick=()=>{S.mode='quit';save();renderAll();toast('Quit fully. Str
 $('#tMinus').onclick=()=>{S.target=Math.max(1,S.target-1);save();renderAll()};
 $('#tPlus').onclick=()=>{S.target=Math.min(7,S.target+1);save();renderAll()};
 $('#editRules').onclick=editRules;
-function startNow(){sheet(`<h2>Start fresh from right now?</h2><p class="mute" style="margin-top:8px">Your streak restarts from this moment. Your longest streak and total clean time are kept.</p><button class="btn press" id="fOk" style="margin-top:20px">Start my quit now</button><button class="btn soft press" data-close style="margin-top:10px">Not yet</button>`,()=>{$('#fOk').onclick=()=>{const t=Date.now(),len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();scrollTo(0,0);location.hash='today';toast('Day 1 starts now');celebrate(null)}})}
+function startNow(){sheet(`<h2>Start fresh from right now?</h2><p class="mute" style="margin-top:8px">Your streak restarts from this moment. Your longest streak and total clean time are kept.</p><button class="btn press" id="fOk" style="margin-top:20px">Start my quit now</button><button class="btn soft press" data-close style="margin-top:10px">Not yet</button>`,()=>{$('#fOk').onclick=()=>{const t=Date.now(),len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];S.grown=[];save();closeSheet();renderAll();scrollTo(0,0);location.hash='today';toast('Day 1 starts now');celebrate(null)}})}
 $('#fresh').onclick=startNow;
 
 /* ---------- scene ---------- */
@@ -464,6 +487,21 @@ const UNL=[[.5,'grass'],[2,'your first sprout'],[3,'wildflowers'],[7,'a bird'],[
 const growDays=()=>cut()?clearTotal():el()/DAY;
 function nextGrow(){const d=growDays(),u=UNL.find(x=>x[0]>d);if(!u)return 'Your world is in full bloom';const left=u[0]-d;return `Next to grow: ${u[1]}, ${left<1?Math.max(1,Math.ceil(left*24))+'h':Math.ceil(left)+(Math.ceil(left)===1?' day':' days')}`}
 let sceneKey='';
+const POS={0.5:[200,372],2:[322,350],3:[200,368],7:[334,258],10:[262,318],14:[372,270],21:[262,362],30:[200,110],45:[200,330],60:[232,300],90:[70,280],180:[210,170]};
+function bloomCheck(){const d=growDays();if(!S.grown){S.grown=UNL.filter(u=>d>=u[0]).map(u=>u[0]);save();return}
+ const fresh=UNL.filter(u=>d>=u[0]&&!S.grown.includes(u[0]));if(!fresh.length)return;fresh.forEach(u=>S.grown.push(u[0]));save();
+ const u=fresh[fresh.length-1];if(!$('#v-today').classList.contains('on')){S.pendingBloom=u[0];save();return}bloom(u)}
+function bloom(u){
+ scrollTo({top:0,behavior:'smooth'});
+ setTimeout(()=>{sceneKey='';drawScene(true);const svg=$('#scene'),pos=POS[u[0]]||[200,300];let x=innerWidth/2,y=200;try{const pt=svg.createSVGPoint();pt.x=pos[0];pt.y=pos[1];const sp=pt.matrixTransform(svg.getScreenCTM());x=sp.x;y=sp.y}catch(e){}
+  svg.style.transformOrigin=`${x}px ${y}px`;svg.classList.remove('bloom');void svg.offsetWidth;svg.classList.add('bloom');
+  sparkle(x,y);chime(true);
+  const c=$('#bloomCard');c.innerHTML=`<p class="lbl">New in your world</p><b>${u[1][0].toUpperCase()+u[1].slice(1)}</b><span>Your clean days made this grow. Keep going and see what's next.</span>`;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),5200)},500)}
+$('#bloomCard')&&0;
+function sparkle(ox,oy){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+ const P=[];for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,v=Math.random()*3+1;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,r:Math.random()*2.2+1,a:1})}
+ let f=0;(function run(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.03;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.a-=.012;x.globalAlpha=Math.max(0,p.a);const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'rgba(255,214,140,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*4,0,7);x.fill()});if(++f<90)requestAnimationFrame(run);else x.clearRect(0,0,innerWidth,innerHeight)})()}
+function nightCheck(){const h=new Date().getHours(),on=S.night!==false&&(h>=22||h<6);document.body.classList.toggle('night',on)}
 function drawScene(force){
  const now=new Date(),h=now.getHours()+now.getMinutes()/60,d=growDays(),L=dayLight(h),N=1-L;
  const key=Math.floor(h*6)+'|'+Math.floor(d*8)+'|'+S.mode;if(key===sceneKey&&!force)return;sceneKey=key;
@@ -540,7 +578,7 @@ function tick(){
  else{$('#cap').textContent=nextGrow();$('#dayChip').textContent='Day '+(d+1);if(d<1){roll($('#bigN'),h);$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{roll($('#bigN'),d);$('#bigL').textContent=d===1?'day clean':'days clean'}}
  const ck=$('#clock');if(!ck.children.length)ck.innerHTML=['days','hrs','min','sec'].map(l=>`<div><b></b><span>${l}</span></div>`).join('');
  [d,pad(h),pad(m),pad(s)].forEach((v,i)=>{const b=ck.children[i].firstChild;if(i===3){b.textContent=v}else roll(b,v)});
- const mm=Math.floor(e/6e4);if(mm!==lastMin){lastMin=mm;drawScene();if(!cut())milestoneCheck()}
+ const mm=Math.floor(e/6e4);if(mm!==lastMin){lastMin=mm;drawScene();nightCheck();bloomCheck();if(!cut())milestoneCheck()}
 }
 
 /* ---------- companion note ---------- */
@@ -665,6 +703,28 @@ function closeRide(done){
 $('#sos').onclick=openRide;$('#rideX').onclick=()=>closeRide(false);
 
 /* ---------- journey ---------- */
+const NOW=[
+ [0,6,'The first few hours',"Pretty normal, maybe a little flat. The last high is still wearing off, and part of you is already bargaining: \"just one more before I stop\".","There's still THC in your system, so your brain hasn't noticed much yet. The habit is louder than the chemistry right now: the times, places and routines you'd normally smoke at.","Get rid of anything you'd smoke with, and plan the next few hours so there's no empty time."],
+ [6,12,'Hours 6 to 12',"Restless and a bit irritable. Your mind keeps drifting back to it, especially at the times you'd usually smoke.","THC levels are dropping. Your brain has been relying on it to calm you down and help you sleep, and it's starting to notice it's gone.","Stay busy with your hands and body. Eat something, even if it's small. Tell yourself the urge is just your old routine talking."],
+ [12,24,'Hours 12 to 24',"Edgy, short-tempered, maybe anxious. Sleep tonight might be broken, with weird or vivid dreams if you do drop off.","Withdrawal is starting. Your brain's cannabinoid system turned itself down while you were using every day, so without THC it's running low on its own calm signal.","Lower your expectations for tonight's sleep. Phone away, lights low, and if you can't sleep, just rest. It still counts."],
+ [24,36,'Day 2, first half',"This is often where it really bites. Sweaty, hot then cold, a queasy stomach, no appetite, a short fuse and a strong \"just get it over with\" pull. Feeling like your life is a mess right now is very normal. It's mostly withdrawal talking.","You're now properly in withdrawal. Your stress system is running hot, which causes the sweats, the temperature swings and the nausea. Your appetite and gut are confused because THC was doing some of their job.","Sip water or an electrolyte drink, nibble plain food, take a lukewarm shower, and do one Craving wave whenever the pull peaks. This stretch is the hump, and you're on it."],
+ [36,48,'Day 2, second half',"Much the same as earlier in the day, maybe worse at night. Irritable, anxious, restless legs, can't settle. Cravings come in waves, strong for a few minutes and then easing.","Symptoms are climbing toward their peak. Your body is clearing THC and your brain is starting to rebuild its own system, which is uncomfortable but is exactly the repair you want.","Plan your evening before it starts. Be around people if you can, and be honest that you're a bit off. Get through tonight and you're into the peak window, which ends."],
+ [48,72,'Day 3',"Often the toughest day. Your mood can swing fast, sleep is bad, dreams are intense, and you might feel low or anxious for no clear reason.","You're near or at the peak. The brain's receptors are starting to recover, but it takes time, and until then everything feels a bit raw.","Keep it simple: eat, move, shower, sleep when you can. Every hour today is doing real work. Most people who make it past day 3 are past the worst of the physical side."],
+ [72,120,'Days 4 and 5',"Still rough, but with gaps where you feel almost normal. Sleep is patchy, dreams are vivid, and your appetite starts coming back.","The physical symptoms are at their peak or just starting to turn down. Your body is getting used to running on its own again.","Notice the good hours, because they're the preview. Get some sunlight early in the day to help your sleep reset."],
+ [120,168,'Days 6 and 7',"Edges softening. Your head feels clearer in the mornings, and your memory and focus are often noticeably sharper by now. Cravings are less constant and more tied to triggers like boredom or certain people.","The peak is passing. The cognitive fog lifts fast in the first week, but the habit loops haven't changed yet.","This is when \"I've got it now, one won't hurt\" shows up. It's a trap. Keep the boredom kit close."],
+ [168,240,'Week 2, early',"Physically a lot better. Emotionally flatter, sometimes bored, low or snappy, like something's missing.","Your body has mostly adjusted. Your brain's reward system is recalibrating, so normal things feel a bit dull for a while. That passes.","Fill the gap on purpose: sport, people, music, a project. Boredom is your main enemy now, more than withdrawal."],
+ [240,336,'Week 2, late',"Low mood or irritability can peak around here for some people, then start lifting. Sleep is improving but not perfect.","The emotional side of withdrawal catches up a little after the physical side. It's normal and it doesn't last.","Move every day, and talk to someone if your mood feels heavy. You're nearly through the withdrawal part."],
+ [336,504,'Week 3',"Clearer mornings, more energy, your appetite back to normal. Cravings are now mostly cue-based: certain mates, places and times.","For most heavy users the bulk of withdrawal has faded. What's left is habit, and habits can be rewritten.","Have a plan for each trigger. Drop a win in the jar every time you notice something better."],
+ [504,720,'Weeks 3 to 4',"Calmer, less paranoid around people, more like yourself. Dreams are settling.","Around the four-week mark, the brain receptors THC wore down are typically back to normal levels in daily users. Anxiety tends to keep easing.","Expect the \"you're fine now\" thought. Being fine is the point, so don't hand it back."],
+ [720,2160,'Months 1 to 3',"More motivated, more confident, more present. There are still occasional strong cravings, usually tied to boredom, stress or the old crew.","Your brain is largely back to its own balance. Now you're building a life that doesn't need it.","Keep the routines that got you here. Watch for the holiday and party traps."],
+ [2160,1e9,'3 months and beyond',"Like yourself, the version that was always there under the fog.","The pull is a whisper now, not a shout. Old triggers can still spark it, but you know what to do.","Keep showing up. You did the hardest part already."]];
+function nowInfo(){const h=el()/HR;return NOW.find(x=>h>=x[0]&&h<x[1])||NOW[NOW.length-1]}
+function fmtAge(){const e=el(),d=Math.floor(e/DAY),h=Math.floor(e%DAY/HR);return d?`${d} day${d===1?'':'s'}, ${h} hour${h===1?'':'s'}`:`${h} hour${h===1?'':'s'}`}
+function renderNow(){const n=nowInfo(),i=NOW.indexOf(n),nx=NOW[i+1];const left=nx?nx[0]-el()/HR:0;
+ $('#nowCard').innerHTML=`<p class="lbl">You are here</p><h2 style="margin-top:6px">${fmtAge()}</h2><p class="mute" style="margin-top:4px">${n[2]}</p>
+ <div class="sec"><h4>What you're probably feeling</h4><p>${n[3]}</p></div><div class="sec"><h4>What's going on inside</h4><p>${n[4]}</p></div><div class="sec"><h4>What helps right now</h4><p>${n[5]}</p></div>
+ ${nx?`<div class="nextph"><span>Next up in ${left<1?'under an hour':left<24?(Math.round(left)===1?'1 hour':Math.round(left)+' hours'):(Math.round(left/24)===1?'1 day':Math.round(left/24)+' days')}</span><b>${nx[2]}</b></div>`:''}`}
+
 const STOPS=[
  [1,'24 hours','Hours 0–24',"The last of the THC is wearing off. Most people feel fairly normal today.","Restless, a bit flat, maybe a 'just one more' voice.","Use today to set up: bin everything, plan tomorrow morning, tell someone."],
  [3,'3 days','Days 2–3',"Withdrawal usually kicks in between 24 and 48 hours. Your brain's been leaning on THC to regulate mood, sleep and appetite, and now it has to do that by itself again.","Irritable, anxious, sweaty or shaky, not hungry, wired at night. Short temper is very common.","Eat small meals even if you don't want to. Move. Ride cravings out with the breathing mode. Tell people you're a bit off this week."],
@@ -679,6 +739,7 @@ const STOPS=[
 let roadObs;
 const togo=x=>x<1?Math.max(1,Math.ceil(x*24))+(Math.ceil(x*24)===1?' hour to go':' hours to go'):Math.ceil(x)+(Math.ceil(x)===1?' day to go':' days to go');
 function renderJourney(){
+ renderNow();
  const d=el()/DAY,road=$('#road'),n=STOPS.length,gap=118,H=n*gap+40;road.style.height=H+'px';
  const nextI=STOPS.findIndex(s=>d<s[0]);
  const draw=()=>{
@@ -697,7 +758,7 @@ function renderJourney(){
   `<div class="you" style="left:${yx}px;top:${yy}px"><i></i><div style="${(nextI<0?n-1:nextI)%2===0?'right:26px':'left:26px'};transform:translateY(-50%)">You</div></div>`;
  };
  draw();if(!roadObs){roadObs=new ResizeObserver(()=>draw());roadObs.observe(road)}
- road.onclick=e=>{const b=e.target.closest('.stop');if(!b)return;const s=STOPS[+b.dataset.i];sheet(`<p class="lbl">${s[2]}</p><h2 style="margin-top:4px">${s[1]}</h2><div class="sec"><h4>What's going on</h4><p>${s[3]}</p></div><div class="sec"><h4>What you might feel</h4><p>${s[4]}</p></div><div class="sec"><h4>What helps</h4><p>${s[5]}</p></div><button class="btn soft press" data-close style="margin-top:20px">Close</button>`)};
+ road.onclick=e=>{if(e.target.closest('.you')){$('#nowCard').scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('.stop');if(!b)return;const s=STOPS[+b.dataset.i];sheet(`<p class="lbl">${s[2]}</p><h2 style="margin-top:4px">${s[1]}</h2><div class="sec"><h4>What's going on</h4><p>${s[3]}</p></div><div class="sec"><h4>What you might feel</h4><p>${s[4]}</p></div><div class="sec"><h4>What helps</h4><p>${s[5]}</p></div><button class="btn soft press" data-close style="margin-top:20px">Close</button>`)};
  const best=Math.max(S.best,el()),tot=totalClean(),money=S.spend?Math.floor(tot/DAY/7*S.spend):null;
  const days=x=>{const v=x/DAY;return v<1?Math.floor(x/HR)+'h':Math.floor(v)+'d'};
  $('#stats').innerHTML=[[days(best),'Longest streak'],[days(tot),'Total clean'],[S.cravings.filter(x=>x.beat||!x.tap).length,'Cravings ridden out'],[money!==null?'$'+money:Object.keys(S.checkins).length,money!==null?'Kept in your pocket':'Check-ins']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
@@ -717,12 +778,12 @@ function renderJourney(){
   $('#stats').innerHTML=[[clearTotal(),'Clear days total'],[longestRun()+'d','Longest clear run'],[um,'Uses this month'],[S.uses.length?Math.round(kept/S.uses.length*100)+'%':'–','Rules kept']].map(x=>`<div class="st"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('')}
  const us=useSet(),c2=[...document.querySelectorAll('#cal i')],st=startDay();c2.forEach((c,i)=>{const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i);if(us.has(dk(d))&&!c.classList.contains('t'))c.className='s'});
 }
-const slipSheet=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
+const slipSheet=()=>sheet(`<h2>It's okay.</h2><p class="mute" style="margin-top:8px">One slip is one moment, not proof you can't do this. The danger is the "I've blown it anyway" thought. Reset honestly and keep going. Your longest streak and total clean time stay.</p><label class="field" for="slT">When was it?</label><input class="f" id="slT" type="datetime-local" value="${li(Date.now())}"><button class="btn press" id="slOk" style="margin-top:16px">Start again from then</button><button class="btn soft press" data-close style="margin-top:10px">Cancel</button>`,()=>{$('#slOk').onclick=()=>{const t=new Date($('#slT').value).getTime()||Date.now();if(t>Date.now()||t<quitT())return toast('Pick a time since your quit');const len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];S.grown=[];save();closeSheet();renderAll();toast("New streak started. You've got this.")}});
 $('#slip').onclick=slipSheet;$('#slip2').onclick=slipSheet;
 const li=ms=>{const d=new Date(ms);return dk(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
 
 /* ---------- me ---------- */
-const JQ=["Most people are too busy worrying about themselves to judge you.","You can't read minds. Neither can they.","People notice you far less than it feels like. That's a well-known thing about how brains work.","Early quitting can make anxiety louder for a while. It's withdrawal talking, not the truth.","If a mate said this about themselves, what would you tell them?","Will this matter in a week? A month?","You don't need everyone to like you. You need to like you.","The fog makes everything feel like it's about you. It's lifting."];
+const JQ=["People think about you way less than you think. They're busy worrying about themselves.","Nobody is replaying your awkward moment. You're the only one still watching it.","You can't read minds. That voice guessing what they think is you, not them.","Most people in the room are hoping nobody is judging them either.","Confidence isn't feeling sure. It's doing the thing while you still feel unsure.","Say the thing. The worst case is usually a two-second silence that nobody remembers.","You don't need everyone to like you. The right people will like the real you.","If a mate talked about themselves the way you talk to yourself, you'd tell them to chill.","Being a bit awkward is human. Everyone is, they're just quieter about it.","The fog makes everything feel like it's about you. It's lifting.","Your opinion matters as much as anyone else's in the room.","People remember how you made them feel, not the exact words you used.","Feeling judged is often anxiety in a disguise. It gets quieter the longer you stay clear.","You're allowed to take up space.","Speaking up gets easier every time you do it. It's a muscle, not a personality.","Nobody has it figured out. Some people are just better at acting like it.","Boredom isn't an emergency. It's just your brain asking for something new.","Being bored for 20 minutes beats feeling like a bum for 20 hours.","The craving is loudest right before it breaks.","An urge is a wave, not an order.","You've ridden out every craving you've ever had, eventually. This one too.","You don't have to win the whole week. Just the next hour.","Tomorrow morning you'll either be glad you held on or wish you had. Pick the first one.","Feeling bad right now is your brain healing, not your life falling apart.","Quitting doesn't make you boring. It gives you back the energy to be interesting.","Clear head, clear words. People notice when you're actually there.","You're not starting from zero. You're starting from experience.","The version of you that was confident is still there. You're just clearing the way back.","Every clean day is proof you're more in control than you feel.","Discomfort now, clarity later. That's the deal.","You don't need to feel ready. You just need to not quit on yourself today.","Your mates will survive you saying no. Real ones respect it.","What people think of you is mostly about them.","You're building the version of you that walks in and doesn't overthink it.","Small wins stack up. Look at the jar."];
 let jqI=Math.floor(Math.random()*JQ.length);
 const showJ=()=>{const q=$('#jq');q.classList.add('out');setTimeout(()=>{q.textContent=JQ[jqI%JQ.length];q.classList.remove('out')},250)};
 $('#jNext').onclick=()=>{jqI++;showJ();buzz()};
@@ -771,7 +832,8 @@ const addWin=x=>{S.wins.push({t:Date.now(),x});save();renderJar(true);buzz();toa
 $('#qw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)addWin(b.dataset.w)});
 $('#wAdd').onclick=()=>{const x=$('#wIn').value.trim();if(!x)return;$('#wIn').value='';addWin(x)};
 $('#wIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wAdd').click()});
-function renderSnd(){$('#sOn').classList.toggle('on',S.sound!==false);$('#sOff').classList.toggle('on',S.sound===false)}
+$('#nOn').onclick=()=>{S.night=true;save();renderSnd();nightCheck()};$('#nOff').onclick=()=>{S.night=false;save();renderSnd();nightCheck()};
+function renderSnd(){$('#nOn').classList.toggle('on',S.night!==false);$('#nOff').classList.toggle('on',S.night===false);$('#sOn').classList.toggle('on',S.sound!==false);$('#sOff').classList.toggle('on',S.sound===false)}
 $('#sOn').onclick=()=>{S.sound=true;save();renderSnd();chime(false)};$('#sOff').onclick=()=>{S.sound=false;save();renderSnd()};
 function renderSet(){renderSnd();$('#qt').value=li(quitT());$('#spend').value=S.spend||''}
 $('#saveSet').onclick=()=>{const t=new Date($('#qt').value).getTime();if(!t||t>Date.now())return toast('Pick a time in the past');if(!S.slips.length)S.firstQuit=new Date(t).toISOString();S.quit=new Date(t).toISOString();S.spend=Math.max(0,+$('#spend').value||0);S.celebrated=MSD.filter(x=>x<=(Date.now()-t)/DAY);save();renderAll();toast('Saved')};
@@ -803,9 +865,9 @@ let actx;function chime(big){if(S.sound===false)return;try{actx=actx||new (windo
 
 /* ---------- routing ---------- */
 const VIEWS=['today','journey','me'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);if(v==='today')typeNote();if(v==='journey')renderJourney();if(v==='me')renderJar(false);else cancelAnimationFrame(jarRaf)}
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);if(v==='today'){typeNote();if(S.pendingBloom){const u=UNL.find(x=>x[0]===S.pendingBloom);S.pendingBloom=0;save();if(u)setTimeout(()=>bloom(u),600)}}if(v==='journey')renderJourney();if(v==='me')renderJar(false);else cancelAnimationFrame(jarRaf)}
 addEventListener('hashchange',route);
-function renderAll(){lastMin=-1;sceneKey='';renderCut();tick();renderMission();renderCheckin();renderWhy();renderJourney();showJ();renderJar(false);renderSet();typeNote()}
+function renderAll(){lastMin=-1;nightCheck();sceneKey='';renderCut();tick();renderMission();renderCheckin();renderWhy();renderJourney();showJ();renderJar(false);renderSet();typeNote()}
 renderAll();route();setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastMin=-1;tick();renderMission();renderCheckin()}});
 
