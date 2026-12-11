@@ -307,7 +307,7 @@ if(window.claude?.hot?.data?.quit)S=Object.assign({},DEF,window.claude.hot.data)
 window.claude?.hot?.snapshot?.(()=>S);
 if(!S.why2){S.why2=(S.why&&JSON.stringify(S.why)!==JSON.stringify(OLDWHY))?S.why.map(w=>[w,'']):DEFWHY}
 S.missions=S.missions||{};S.checkins=S.checkins||{};
-if(!S.qfix){S.qfix=1;if(!S.slips.length&&String(S.quit).startsWith('2026-12-10T23:45')){S.quit=Q0;S.firstQuit=Q0}}
+if(!S.qfix){S.qfix=1;if(!S.slips.length&&/^2026-12-10T(23:45|12:45)/.test(String(S.quit))){S.quit=Q0;S.firstQuit=Q0}}
 let push=()=>{};
 const save=()=>{S.updated=Date.now();S.cravings=S.cravings.slice(-300);S.wins=S.wins.slice(-300);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
 const pad=n=>String(n).padStart(2,'0');
