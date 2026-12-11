@@ -258,6 +258,7 @@ body.quit .quit-only{display:block}
     <div class="card cut-only" id="todayCard"></div>
     <div class="card cut-only" id="rulesCard"></div>
     <div class="card mission quit-only" id="mission"></div>
+    <div class="card quit-only"><p class="lbl">Bored or restless?</p><p class="status">Don't sit in it. Do something else for 20 minutes.</p><div class="acts" style="grid-template-columns:1fr"><button class="btn press" id="bKit2">I'm bored</button></div><button class="link" id="fresh" style="width:100%;margin-top:10px">Starting fresh? Start my quit now</button></div>
 
     <div class="card" id="checkin"></div>
   </div>
@@ -319,6 +320,7 @@ body.quit .quit-only{display:block}
       <label class="field" for="qt">Quit time</label><input id="qt" type="datetime-local">
       <label class="field" for="spend">Weekly spend on weed ($), to count money saved</label><input id="spend" type="number" inputmode="decimal" min="0" placeholder="0">
       <button class="btn mint press" id="saveSet" style="margin-top:24px">Save</button>
+      <button class="btn soft press" id="fresh2" style="margin-top:12px">Start my quit now</button>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
     </div>
   </div>
@@ -353,14 +355,15 @@ const DAY=864e5,HR=36e5,KEY='clearing.v1';
 const OLDWHY=['Get my confidence back','Stop stressing what people think','Say what I actually think','Stop feeling like a bum','Clear head in the morning'];
 const DEFWHY=[['Confident again','Walking into a room without overthinking it.'],['Unbothered','What people think of me is their business.'],['Heard','Saying what I actually think, out loud.'],['Moving','Doing things, not sitting around waiting.'],['Clear','Waking up sharp, not foggy.']];
 const Q0='2026-12-10T23:25:00+11:00';
-const DEF={v:4,mode:'cut',target:5,rules:['evening','alone','bored','wait'],okDays:[5,6],uses:[],hitWeeks:[],quit:Q0,firstQuit:Q0,best:0,slips:[],checkins:{},cravings:[],wins:[],why2:DEFWHY,missions:{},spend:0,celebrated:[],updated:0};
+const DEF={v:5,mode:'quit',quitBack:1,target:5,rules:['evening','alone','bored','wait'],okDays:[5,6],uses:[],hitWeeks:[],quit:Q0,firstQuit:Q0,best:0,slips:[],checkins:{},cravings:[],wins:[],why2:DEFWHY,missions:{},spend:0,celebrated:[],updated:0};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch(e){S=Object.assign({},DEF)}
 if(window.claude?.hot?.data?.quit)S=Object.assign({},DEF,window.claude.hot.data);
 window.claude?.hot?.snapshot?.(()=>S);
 if(!S.why2){S.why2=(S.why&&JSON.stringify(S.why)!==JSON.stringify(OLDWHY))?S.why.map(w=>[w,'']):DEFWHY}
 S.missions=S.missions||{};S.checkins=S.checkins||{};
-if(!S.cutInit){S.cutInit=1;S.mode='cut';S.target=S.target||5;S.rules=S.rules||DEF.rules;S.okDays=S.okDays||DEF.okDays;S.uses=S.uses||[];S.hitWeeks=S.hitWeeks||[]}
+if(!S.cutInit){S.cutInit=1;S.target=S.target||5;S.rules=S.rules||DEF.rules;S.okDays=S.okDays||DEF.okDays;S.uses=S.uses||[];S.hitWeeks=S.hitWeeks||[]}
+if(!S.quitBack){S.quitBack=1;S.mode='quit'}
 if(!S.qfix){S.qfix=1;if(!S.slips.length&&/^2026-12-10T(23:45|12:45)/.test(String(S.quit))){S.quit=Q0;S.firstQuit=Q0}}
 let push=()=>{};
 const save=()=>{S.updated=Date.now();S.cravings=S.cravings.slice(-300);S.wins=S.wins.slice(-300);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
@@ -414,7 +417,7 @@ function renderCut(){
  const w=weekInfo();$('#weekDots').innerHTML=w.cells.map((c,i)=>`<i class="${c.replace('pre','')}">${DN[i]}</i>`).join('');
  const used=usedToday(),hr=new Date().getHours();
  $('#todayCard').innerHTML=`<p class="lbl">Today</p><p class="status">${used?'Logged today. Tomorrow starts clear.':offDay()?'A clear day, by your own rules.':hr<18&&S.rules.includes('evening')?'Clear so far. Nothing before 6 PM.':'Clear so far. Your call, your rules.'}</p><div class="acts"><button class="btn press" id="bKit">I'm bored</button><button class="btn soft press" id="bUse">${used?'Logged':'Log a use'}</button></div>`;
- $('#bKit').onclick=openKit;$('#bUse').onclick=logUse;
+ $('#bKit').onclick=openKit;$('#bKit2').onclick=openKit;$('#bUse').onclick=logUse;
  const rs=RULES.filter(r=>S.rules.includes(r[0])).map(r=>r[0]==='days'?`Only on ${S.okDays.map(d=>DNL[d]).join(', ')||'no days'}`:r[1]);
  $('#rulesCard').innerHTML=`<div class="row between"><h3>My rules</h3><button class="link" id="rEdit" style="min-height:0">Edit</button></div><div class="rules">${rs.map(r=>`<span>${esc(r)}</span>`).join('')||'<p class="mute">No rules yet. Set a few while you are sober.</p>'}</div>`;
  $('#rEdit').onclick=editRules;
@@ -427,6 +430,8 @@ $('#mQuit').onclick=()=>{S.mode='quit';save();renderAll();toast('Quit fully. Str
 $('#tMinus').onclick=()=>{S.target=Math.max(1,S.target-1);save();renderAll()};
 $('#tPlus').onclick=()=>{S.target=Math.min(7,S.target+1);save();renderAll()};
 $('#editRules').onclick=editRules;
+function startNow(){sheet(`<h2>Start fresh from right now?</h2><p class="mute" style="margin-top:8px">Your streak restarts from this moment. Your longest streak and total clean time are kept.</p><button class="btn press" id="fOk" style="margin-top:20px">Start my quit now</button><button class="btn soft press" data-close style="margin-top:10px">Not yet</button>`,()=>{$('#fOk').onclick=()=>{const t=Date.now(),len=t-quitT();S.best=Math.max(S.best,len);S.slips.push({t,len});S.quit=new Date(t).toISOString();S.celebrated=[];save();closeSheet();renderAll();scrollTo(0,0);location.hash='today';toast('Day 1 starts now');celebrate(null)}})}
+$('#fresh').onclick=startNow;$('#fresh2').onclick=startNow;
 
 /* ---------- scene ---------- */
 const scene=$('#scene');let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
