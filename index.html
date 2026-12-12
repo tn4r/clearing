@@ -291,8 +291,13 @@ body.night .brand i{animation-duration:5s}
 #lbR::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--s3),var(--mint))}
 #lbR::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
 @media(prefers-reduced-motion:reduce){.lant.lit i{animation:none}}
-#rbow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 4s ease;mix-blend-mode:screen}
-#rbow.on{opacity:.55}
+#rbow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 4s ease}
+#rbow.on{opacity:.92}
+#rbow .rbglow{filter:blur(7px);opacity:.75}
+#rbow .rbcore{filter:blur(.8px);opacity:.82}
+#rbow .rb2{filter:blur(1.5px);opacity:.28}
+#rbow.on .rbglow{animation:rbpulse 5s ease-in-out 3s infinite}
+@keyframes rbpulse{50%{opacity:1}}
 #rbow .rbb{stroke-dasharray:100;stroke-dashoffset:100}
 #rbow.on .rbb{animation:rbd 3.2s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes rbd{to{stroke-dashoffset:0}}
@@ -788,7 +793,13 @@ function shootStar(){const W=WX.w;const x0=W*(.78+Math.random()*.2),y0=40+Math.r
  WX.stars.push({x0,y0,dx:Math.cos(a)*len,dy:Math.sin(a)*len*.55,d:1.1+Math.random()*.5,t:0,tail:90+Math.random()*50});WX.starAt=Date.now();wxRun()}
 function drizzle(sec){WX.rainT=Date.now()+sec*1000;$('.hero').classList.add('rainy');clearTimeout(WX.rt);WX.rt=setTimeout(()=>{$('.hero').classList.remove('rainy');if(dayLight(canonH())>.5&&Math.random()<.65)setTimeout(rainbow,1800)},sec*1000);wxRun()}
 function rainbow(){let r=$('#rbow');if(!r){r=document.createElementNS('http://www.w3.org/2000/svg','svg');r.id='rbow';r.setAttribute('viewBox','0 0 400 430');r.setAttribute('preserveAspectRatio','xMidYMax slice');$('.hero').insertBefore(r,$('.hero .topshade'))}
- const C=['#ff8f9e','#ffb48a','#ffe08a','#9ff0b8','#8fd0ff','#a8a0ff','#d0a0ff'];r.innerHTML=`<defs><linearGradient id="rbf" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rbm"><rect width="400" height="430" fill="url(#rbf)"/></mask></defs><g mask="url(#rbm)" style="filter:blur(1.2px)">${C.map((c,i)=>`<path class="rbb" d="M${-10+i*4.2} 330 A${215-i*4.2} ${215-i*4.2} 0 0 1 ${410-i*4.2} 330" stroke="${c}" stroke-width="4.6" fill="none" pathLength="100" style="animation-delay:${(i*.08).toFixed(2)}s"/>`).join('')}</g>`;
+ const C=['#ff3b4f','#ff8a2a','#ffe23a','#3ee07a','#2fb6ff','#5a6bff','#b65cff'],W=5.2;
+ const arc=(i,R0,w,cls)=>`<path class="${cls}" d="M${200-R0+i*w} 340 A${R0-i*w} ${R0-i*w} 0 0 1 ${200+R0-i*w} 340" stroke="${C[i]}" stroke-width="${w+.6}" fill="none" pathLength="100" style="animation-delay:${(i*.08).toFixed(2)}s"/>`;
+ r.innerHTML=`<defs><linearGradient id="rbf" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset=".95" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rbm"><rect width="400" height="430" fill="url(#rbf)"/></mask><radialGradient id="rbin" cx="200" cy="340" r="190" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/><stop offset=".93" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+ <g mask="url(#rbm)"><circle cx="200" cy="340" r="190" fill="url(#rbin)" class="rbsky"/>
+ <g class="rbglow">${C.map((c,i)=>arc(i,226,W,'rbb')).join('')}</g>
+ <g class="rbcore">${C.map((c,i)=>arc(i,226,W,'rbb')).join('')}</g>
+ <g class="rb2">${C.slice().reverse().map((c,i)=>`<path class="rbb" d="M${200-262+i*3.4} 340 A${262-i*3.4} ${262-i*3.4} 0 0 1 ${200+262-i*3.4} 340" stroke="${C[6-i]}" stroke-width="3.8" fill="none" pathLength="100" style="animation-delay:${(.5+i*.08).toFixed(2)}s"/>`).join('')}</g></g>`;
  r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('on'),32000)}
 let wxNext=Date.now()+6000;
 function wxTick(){if(ffWant()&&!WX.raf)wxRun();if(!WX.c||document.hidden||!$('#v-today').classList.contains('on')||matchMedia('(prefers-reduced-motion: reduce)').matches||cut())return;if(Date.now()<wxNext)return;
