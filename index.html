@@ -276,6 +276,21 @@ body.night .brand i{animation-duration:5s}
 .nowpill span{flex:1;display:flex;flex-direction:column}.nowpill small{font-size:12px;color:var(--mute)}.nowpill b{font:500 17px Sora,sans-serif}
 .nowpill .ic{width:18px;height:18px;color:var(--mute)}
 @keyframes npulse{50%{box-shadow:0 0 0 7px rgba(255,180,138,.15),0 0 26px var(--peach)}}
+
+.lant{position:absolute;transform:translate(-50%,-50%);width:14px;height:30px;pointer-events:none}
+.lant b{position:absolute;left:6px;top:12px;width:2px;height:20px;background:#3a3054;border-radius:2px}
+.lant i{position:absolute;left:2px;top:0;width:10px;height:13px;border-radius:4px 4px 3px 3px;background:#30264a;border:1.5px solid #4a3d6a;transition:.6s}
+.lant.lit i{background:#ffd58a;border-color:#ffe6b8;box-shadow:0 0 10px 2px rgba(255,190,110,.75),0 0 34px 8px rgba(255,170,90,.28);animation:lon .9s var(--ease) both,lflk 3.4s ease-in-out infinite;animation-delay:var(--ld),calc(var(--ld) + .9s)}
+@keyframes lon{from{background:#30264a;border-color:#4a3d6a;box-shadow:none;transform:scale(.8)}60%{transform:scale(1.15)}to{transform:none}}
+@keyframes lflk{0%,100%{opacity:1}45%{opacity:.85}60%{opacity:.97}}
+.lookback .lbw{margin:14px -4px 10px;height:210px;border-radius:18px;overflow:hidden;background:#1a1530}
+.lookback svg{width:100%;height:100%;display:block}
+#lbR{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+#lbR::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--s3),var(--mint))}
+#lbR::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 0 0 5px rgba(143,240,200,.25),0 4px 14px rgba(0,0,0,.4)}
+#lbR::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--s3),var(--mint))}
+#lbR::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+@media(prefers-reduced-motion:reduce){.lant.lit i{animation:none}}
 </style>
 </head>
 <body>
@@ -314,6 +329,7 @@ body.night .brand i{animation-duration:5s}
     <div class="quit-only"><h2>Your road</h2><p class="mute" style="margin-top:6px">Tap any stop to see what's going on at that point.</p></div>
     <div class="quit-only"><button class="nowpill press" id="nowPill"></button></div>
     <div class="road quit-only" id="road"></div>
+    <div class="card quit-only lookback"><div class="row between"><h3>Look back</h3><span class="lbl" id="lbD">Day 1</span></div><p class="lbl" style="margin-top:4px">Drag to watch your world grow from day one.</p><div class="lbw"><svg id="lbS" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div><input type="range" id="lbR" min="0" max="1000" value="0" aria-label="Look back through your days"><div class="row between lbl" style="margin-top:6px"><span>Day 1</span><span>Today</span></div></div>
     <div class="cut-only"><h2>Your weeks</h2><p class="mute" style="margin-top:6px">Clear days add up. A used day never wipes them.</p></div>
     <div class="card cut-only"><div class="row between"><h3>Clear days per week</h3><span class="lbl" id="wkT"></span></div><div class="wkb" id="wkb"></div></div>
     <div class="stats" id="stats"></div>
@@ -499,11 +515,11 @@ let SUNC=['',0,0];function canonH(now=new Date()){const k=now.toDateString();if(
 const dayLight=h=>Math.max(0,Math.min(1,Math.min((h-5.6)/1.6,(20.9-h)/1.4)));
 const hillF=[x=>268+12*Math.sin(x/85+1.3),x=>318+10*Math.sin(x/70+.4),x=>364+7*Math.sin(x/55+2)];
 const hillP=f=>{let p=`M-20 ${f(-20).toFixed(1)}`;for(let x=-10;x<=420;x+=10)p+=` L${x} ${f(x).toFixed(1)}`;return p+' V430 H-20Z'};
-const UNL=[[.5,'grass and your first sprout'],[2,'your first tree'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[14,'a second tree and butterflies'],[17,'a little pond'],[21,'a rabbit'],[30,'a flock and a forest'],[35,'a tiny cabin'],[45,'a swarm of fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
+const UNL=[[.5,'grass and your first sprout'],[2,'your first tree'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[12,'glowing mushrooms'],[14,'a second tree and butterflies'],[17,'a little pond'],[21,'a rabbit'],[25,'an owl, out at night'],[30,'a flock and a forest'],[35,'a tiny cabin'],[45,'a swarm of fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
 const growDays=()=>cut()?clearTotal():el()/DAY;
 function nextGrow(){const d=growDays(),u=UNL.find(x=>x[0]>d);if(!u)return 'Your world is in full bloom';const left=u[0]-d;return `Next to grow: ${u[1]}, ${left<1?Math.max(1,Math.ceil(left*24))+'h':Math.ceil(left)+(Math.ceil(left)===1?' day':' days')}`}
 let sceneKey='';
-const POS={17:[112,395],35:[138,300],0.5:[200,372],2:[322,350],3:[200,368],7:[334,258],10:[262,318],14:[372,270],21:[262,362],30:[200,110],45:[200,330],60:[232,300],90:[70,280],180:[210,170]};
+const POS={12:[296,372],25:[300,300],17:[112,395],35:[138,300],0.5:[200,372],2:[322,350],3:[200,368],7:[334,258],10:[262,318],14:[372,270],21:[262,362],30:[200,110],45:[200,330],60:[232,300],90:[70,280],180:[210,170]};
 function bloomCheck(){const d=growDays();if(!S.grown){S.grown=UNL.filter(u=>d>=u[0]).map(u=>u[0]);save();return}
  const fresh=UNL.filter(u=>d>=u[0]&&!S.grown.includes(u[0]));if(!fresh.length)return;fresh.forEach(u=>S.grown.push(u[0]));save();
  const u=fresh[fresh.length-1];if(!$('#v-today').classList.contains('on')){S.pendingBloom=u[0];save();return}bloom(u)}
@@ -519,8 +535,9 @@ function sparkle(ox,oy){if(matchMedia('(prefers-reduced-motion: reduce)').matche
  let f=0;(function run(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.03;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.a-=.012;x.globalAlpha=Math.max(0,p.a);const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'rgba(255,214,140,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*4,0,7);x.fill()});if(++f<90)requestAnimationFrame(run);else x.clearRect(0,0,innerWidth,innerHeight)})()}
 function nightCheck(){const h=new Date().getHours(),on=S.night!==false&&(h>=22||h<6);document.body.classList.toggle('night',on)}
 function drawScene(force){
- const now=new Date(),h=canonH(now),d=growDays(),L=dayLight(h),N=1-L;
- const key=Math.floor(h*6)+'|'+Math.floor(d*8)+'|'+S.mode;if(key===sceneKey&&!force)return;sceneKey=key;
+ const now=new Date(),h=canonH(now),d=growDays();
+ const key=Math.floor(h*6)+'|'+Math.floor(d*8)+'|'+S.mode;if(key===sceneKey&&!force)return;sceneKey=key;scene.innerHTML=sceneHTML(h,d)}
+function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  const p=Math.min(1,Math.log(1+d)/Math.log(91)),[st,sm,sl]=skyAt(h);
  const gS=Math.max(0,1-Math.abs(h-20.1)/1.1),gR=Math.max(0,1-Math.abs(h-6.1)/.9),G=Math.max(gS,gR);
  let r=777;const R=()=>(r=r*16807%2147483647)/2147483647;
@@ -532,7 +549,7 @@ function drawScene(force){
  window.__st.forEach((s,i)=>{const on=i<lit;const o=Math.pow(N,1.6)*(on?.7+s[3]*.3:.15+s[3]*.2);if(o>.03)stars+=`<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${(s[2]*(on?1.25:.9)).toFixed(2)}" fill="#fff6e6" opacity="${o.toFixed(2)}"${on?` class="tw" style="animation-delay:${(s[3]*4).toFixed(2)}s"`:''}/>`});
  let orb='',orbX=0,orbY=0;
  if(h>=5.5&&h<=21){const t=Math.max(0,Math.min(1,(h-6)/14)),sx=338+16*t,sy=250-Math.sin(Math.PI*t)*185;orbX=sx;orbY=sy;const ry=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,w=.09,l=i%2?44:62;return `M${(sx+Math.cos(a-w)*18).toFixed(1)} ${(sy+Math.sin(a-w)*18).toFixed(1)} L${(sx+Math.cos(a)*l).toFixed(1)} ${(sy+Math.sin(a)*l).toFixed(1)} L${(sx+Math.cos(a+w)*18).toFixed(1)} ${(sy+Math.sin(a+w)*18).toFixed(1)}Z`}).join(' ');
-  orb=`<g opacity="${(.18+.32*L).toFixed(2)}"><g class="rays" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)"/></g><g class="rays2" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)" transform="rotate(15 ${sx.toFixed(1)} ${sy.toFixed(1)})"/></g></g>`+`<circle class="sun" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="70" fill="url(#sg)" opacity="${(.5+.5*L).toFixed(2)}" style="transform-origin:${sx.toFixed(0)}px ${sy.toFixed(0)}px"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(16+4*G).toFixed(1)}" fill="${mix('#fff6e6','#ffb27a',G)}"/>`}
+  orb=`<g opacity="${(.18+.32*L).toFixed(2)}"><g class="rays" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rayg)"/></g><g class="rays2" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rayg)" transform="rotate(15 ${sx.toFixed(1)} ${sy.toFixed(1)})"/></g></g>`+`<circle class="sun" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="70" fill="url(#sg)" opacity="${(.5+.5*L).toFixed(2)}" style="transform-origin:${sx.toFixed(0)}px ${sy.toFixed(0)}px"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(16+4*G).toFixed(1)}" fill="${mix('#fff6e6','#ffb27a',G)}"/>`}
  else{const t=((h+24-21)%24)/9,mx=338+16*t,my=240-Math.sin(Math.PI*t)*175;orb=`<circle class="moonglow" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="64" fill="url(#mg)" style="transform-origin:${mx.toFixed(0)}px ${my.toFixed(0)}px"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#f3f1ff"/><circle cx="${(mx+5).toFixed(1)}" cy="${(my-3).toFixed(1)}" r="10.5" fill="${st}"/>`}
  // ecosystem
  const Y=hillF;let back='',mid='',front='',air='';
@@ -560,7 +577,17 @@ function drawScene(force){
  // main tree (front right)
  if(d>=2){const g=Math.min(1,(d-1.5)/25);front+=tree(322,Y[2](322)+3,Math.max(.12,g),leaf,leafL,leafD,0);
   if(d>=7){const th=10+52*g,R0=4+22*g,bx=322+R0*.55,by=Y[2](322)+3-th-R0*.95;front+=`<g class="hop" style="transform-origin:${bx}px ${by}px"><ellipse cx="${bx}" cy="${by}" rx="5" ry="3.6" fill="${mix('#e0704f','#5a3040',N*.6)}"/><circle cx="${bx+4}" cy="${by-2.5}" r="2.6" fill="${mix('#e0704f','#5a3040',N*.6)}"/><path d="M${bx+6.4} ${by-2.6} l2.4 .6 l-2.4 .7z" fill="#f2c14e"/><circle cx="${bx+4.7}" cy="${by-3}" r=".6" fill="#1a1020"/></g>`}}
- else if(d>=.5){const y=Y[2](322)+2,g=(d-.5)/1.5;front+=`<g class="gw" style="transform-origin:322px ${y}px;animation-delay:${wd(322)}s"><path d="M322 ${y} q0 ${-6-8*g} ${-3} ${-10-10*g}" stroke="${leaf}" stroke-width="2" fill="none"/><ellipse cx="${318}" cy="${y-10-10*g}" rx="${3+2*g}" ry="2" fill="${leafL}" transform="rotate(-30 318 ${y-10-10*g})"/></g>`}
+ if(d>=25&&N>.45){const g=Math.min(1,(d-1.5)/25),th=10+52*g,R0=4+22*g,by=Y[2](322)+3-th*.5,ox=322-R0*.95,oy=by-1,oc=mix('#7a6670','#4a3e52',.5);
+  front+=`<path d="M323 ${by+2} Q${322-R0*.6} ${by+1} ${322-R0*1.3} ${by-1}" stroke="${bark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <g class="owl" style="transform-origin:${ox}px ${oy}px"><ellipse cx="${ox}" cy="${oy-6}" rx="5.4" ry="7" fill="${oc}"/><path d="M${ox-4.6} ${oy-10} l-1 -4 l3 2.2z M${ox+4.6} ${oy-10} l1 -4 l-3 2.2z" fill="${oc}"/>
+  <ellipse cx="${ox}" cy="${oy-8.6}" rx="4.4" ry="3.3" fill="${mix(oc,'#ffffff',.25)}"/><path d="M${ox-3} ${oy-4} q3 2 6 0" stroke="${mix(oc,'#000000',.3)}" stroke-width=".6" fill="none"/>
+  <g class="blink" style="transform-origin:${ox}px ${oy-8.8}px"><circle cx="${ox-2}" cy="${oy-8.8}" r="1.9" fill="#ffd66b"/><circle cx="${ox+2}" cy="${oy-8.8}" r="1.9" fill="#ffd66b"/><circle cx="${ox-2}" cy="${oy-8.8}" r=".85" fill="#1a1020"/><circle cx="${ox+2}" cy="${oy-8.8}" r=".85" fill="#1a1020"/><circle cx="${ox}" cy="${oy-8.8}" r="5" fill="#ffd66b" opacity=".12"/></g>
+  <path d="M${ox-.7} ${oy-7.4} l.7 1.4 l.7 -1.4z" fill="#e8a64a"/></g>`}
+ if(d>=12){[[292,0,1],[300,4,1.25],[307,1,.85],[284,6,.7]].forEach(([x,o,k],i)=>{const y=Y[2](x)+8+o,glo=N>.45,cap=glo?'#8ff6e4':mix('#e88a7a','#4a3550',N*.6);
+  front+=`${glo?`<circle class="mglow" cx="${x}" cy="${y-6*k}" r="${9*k}" fill="url(#mug)" style="animation-delay:${-i*.8}s"/>`:''}<rect x="${x-1*k}" y="${y-6*k}" width="${2*k}" height="${6*k}" rx="${.8*k}" fill="${glo?'#cdeee8':'#efe2d0'}"/><path d="M${x-4.2*k} ${y-5.6*k} Q${x} ${y-12*k} ${x+4.2*k} ${y-5.6*k}Z" fill="${cap}"/>${glo?'':`<circle cx="${x-1.4*k}" cy="${y-8*k}" r="${.7*k}" fill="#fff"/><circle cx="${x+1.6*k}" cy="${y-7.2*k}" r="${.55*k}" fill="#fff"/>`}`})}
+ // dawn birds
+ if(d>=7&&h>=5.7&&h<=7.6){for(let i=0;i<5;i++)air+=`<g class="dawn dawn${i%3}" style="animation-delay:${(i*.9).toFixed(1)}s"><path class="wing" d="M-6 0 q3 -3.5 6 0 q3 -3.5 6 0" stroke="${mix('#3a3050','#5a4060',G)}" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`}
+ if(d>=.5&&d<2){const y=Y[2](322)+2,g=(d-.5)/1.5;front+=`<g class="gw" style="transform-origin:322px ${y}px;animation-delay:${wd(322)}s"><path d="M322 ${y} q0 ${-6-8*g} ${-3} ${-10-10*g}" stroke="${leaf}" stroke-width="2" fill="none"/><ellipse cx="${318}" cy="${y-10-10*g}" rx="${3+2*g}" ry="2" fill="${leafL}" transform="rotate(-30 318 ${y-10-10*g})"/></g>`}
  // pond
  const pond=d>=17?[112,Y[2](112)+30,Math.min(1,(d-17)/6)]:null;
  if(pond){const [px,py,pg]=pond,rx=26+22*pg,ry=5+4*pg,id='pc'+(++uid);
@@ -594,8 +621,8 @@ function drawScene(force){
  const fog=Math.max(0,1-p*1.1);
  const cc=mix(mix('#ffffff','#8a86b0',N*.9),'#ffa08a',G*.7),co=(.16+.3*L).toFixed(2),cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="34" ry="9"/><ellipse cx="-12" cy="-6" rx="15" ry="10"/><ellipse cx="9" cy="-10" rx="18" ry="13"/><ellipse cx="25" cy="-3" rx="12" ry="8"/></g>`;
  const clouds=`<g fill="${cc}" opacity="${co}"><g class="cl" style="animation-duration:160s;animation-delay:-40s">${cloud(0,92,1)}</g><g class="cl" style="animation-duration:220s;animation-delay:-150s">${cloud(0,150,.75)}</g><g class="cl" style="animation-duration:190s;animation-delay:-95s">${cloud(0,60,.55)}</g></g>`;
- scene.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st}"/><stop offset=".62" stop-color="${sm}"/><stop offset="1" stop-color="${sl}"/></linearGradient>
- <radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="${orbX}" cy="${orbY}" r="62"><stop offset=".25" stop-color="#fff3df" stop-opacity=".9"/><stop offset="1" stop-color="#ffdcae" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".3" stop-color="#ff8a5c" stop-opacity=".6"/><stop offset=".65" stop-color="#e0507a" stop-opacity=".25"/><stop offset="1" stop-color="#8a3a8a" stop-opacity="0"/></radialGradient><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a" stop-opacity="0"/><stop offset=".7" stop-color="#ff9a6a" stop-opacity=".35"/><stop offset="1" stop-color="#ffc07a" stop-opacity=".5"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sl}"/><stop offset=".55" stop-color="${sm}"/><stop offset="1" stop-color="${mix(st,"#000000",.25)}"/></linearGradient><radialGradient id="wg"><stop offset="0" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient><radialGradient id="mg"><stop offset="0" stop-color="#dfe4ff" stop-opacity=".28"/><stop offset=".35" stop-color="#cdd6ff" stop-opacity=".1"/><stop offset="1" stop-color="#cdd6ff" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffdcae" stop-opacity=".8"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
+ return `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st}"/><stop offset=".62" stop-color="${sm}"/><stop offset="1" stop-color="${sl}"/></linearGradient>
+ <radialGradient id="rayg" gradientUnits="userSpaceOnUse" cx="${orbX}" cy="${orbY}" r="62"><stop offset=".25" stop-color="#fff3df" stop-opacity=".9"/><stop offset="1" stop-color="#ffdcae" stop-opacity="0"/></radialGradient><radialGradient id="mug"><stop offset="0" stop-color="#9ffff0" stop-opacity=".55"/><stop offset="1" stop-color="#6fe8d8" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".3" stop-color="#ff8a5c" stop-opacity=".6"/><stop offset=".65" stop-color="#e0507a" stop-opacity=".25"/><stop offset="1" stop-color="#8a3a8a" stop-opacity="0"/></radialGradient><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a" stop-opacity="0"/><stop offset=".7" stop-color="#ff9a6a" stop-opacity=".35"/><stop offset="1" stop-color="#ffc07a" stop-opacity=".5"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sl}"/><stop offset=".55" stop-color="${sm}"/><stop offset="1" stop-color="${mix(st,"#000000",.25)}"/></linearGradient><radialGradient id="wg"><stop offset="0" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient><radialGradient id="mg"><stop offset="0" stop-color="#dfe4ff" stop-opacity=".28"/><stop offset=".35" stop-color="#cdd6ff" stop-opacity=".1"/><stop offset="1" stop-color="#cdd6ff" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffdcae" stop-opacity=".8"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
  <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d6f5" stop-opacity="0"/><stop offset=".6" stop-color="#e3d6f5" stop-opacity=".5"/><stop offset="1" stop-color="#e3d6f5" stop-opacity="0"/></linearGradient>
  <style>.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}.fa{animation:dr 24s ease-in-out infinite alternate}.fb{animation:dr 32s ease-in-out infinite alternate-reverse}@keyframes dr{to{transform:translateX(-50px)}}.sun{animation:br 6s ease-in-out infinite}@keyframes br{50%{transform:scale(1.08)}}
  .sway{animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg)}}
@@ -605,6 +632,13 @@ function drawScene(force){
  .bw{animation:bw 8s ease-in-out infinite}@keyframes bw{0%,100%{transform:skewX(0)}55%{transform:skewX(-4deg)}70%{transform:skewX(-2deg)}}
  .rays{animation:rot 120s linear infinite}.rays2{animation:rot2 80s linear infinite,rp 7s ease-in-out infinite}@keyframes rot{to{transform:rotate(360deg)}}@keyframes rot2{to{transform:rotate(-360deg)}}@keyframes rp{0%,100%{opacity:.5}50%{opacity:1}}
  .moonglow{animation:br 8s ease-in-out infinite}
+ .owl{animation:owl 9s ease-in-out infinite}@keyframes owl{0%,40%,100%{transform:none}50%,75%{transform:rotate(-6deg)}}
+ .blink{animation:blink 5s infinite}@keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+ .mglow{animation:mgl 3.6s ease-in-out infinite}@keyframes mgl{0%,100%{opacity:.55}50%{opacity:1}}
+ .dawn{opacity:0;animation:dawn0 14s cubic-bezier(.45,.05,.55,.95) infinite}.dawn1{animation-name:dawn1}.dawn2{animation-name:dawn2}
+ @keyframes dawn0{0%{transform:translate(322px,292px) scale(.6);opacity:0}6%{opacity:1}30%{transform:translate(250px,190px) scale(.9)}62%{transform:translate(60px,70px) scale(1);opacity:1}70%,100%{transform:translate(-30px,40px);opacity:0}}
+ @keyframes dawn1{0%{transform:translate(318px,296px) scale(.6);opacity:0}6%{opacity:1}30%{transform:translate(268px,210px) scale(.85)}62%{transform:translate(110px,60px) scale(1);opacity:1}70%,100%{transform:translate(20px,20px);opacity:0}}
+ @keyframes dawn2{0%{transform:translate(326px,290px) scale(.6);opacity:0}6%{opacity:1}30%{transform:translate(236px,226px) scale(.9)}62%{transform:translate(40px,120px) scale(1);opacity:1}70%,100%{transform:translate(-40px,90px);opacity:0}}
  .hglow{animation:hgl 9s ease-in-out infinite alternate}@keyframes hgl{to{opacity:${(G*.8).toFixed(2)}}}
  .smoke circle{animation:smk 6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes smk{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.55}100%{transform:translate(-9px,-30px) scale(2.6);opacity:0}}
  .flick{animation:flk 3.2s ease-in-out infinite}@keyframes flk{0%,100%{opacity:1}40%{opacity:.86}55%{opacity:.97}70%{opacity:.9}}
@@ -622,7 +656,7 @@ function drawScene(force){
  .fly{animation:fly 26s linear infinite}@keyframes fly{from{transform:translate(-90px,0)}to{transform:translate(470px,-40px)}}
  .wing{animation:wing .5s ease-in-out infinite alternate}@keyframes wing{to{transform:scaleY(.4)}}
  .ff{animation:ff 2.6s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.1}50%{opacity:1}}
- @media(prefers-reduced-motion:reduce){.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
+ @media(prefers-reduced-motion:reduce){.owl,.blink,.mglow,.dawn,.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
  <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${bow}${orb}${clouds}</g>
  <g id="p0"><path d="${hillP(Y[0])}" fill="${land[0]}"/>${G>.02?`<path d="${hillP(Y[0]).split(' V')[0]}" fill="none" stroke="#ffc08a" stroke-width="1.5" stroke-opacity="${(G*.55).toFixed(2)}"/>`:''}${back}
  <g class="fa" opacity="${(fog*.9).toFixed(2)}"><rect x="-60" y="236" width="520" height="110" fill="url(#fg)"/></g></g>
@@ -686,7 +720,8 @@ function roll(el,v){v=String(v);if(el.dataset.v===v)return;const first=el.datase
 function tick(){
  const e=el(),d=Math.floor(e/DAY),h=Math.floor(e%DAY/HR),m=Math.floor(e%HR/6e4),s=Math.floor(e%6e4/1e3);
  if(cut()){const w=weekInfo();roll($('#bigN'),w.clear);$('#bigL').textContent=`of ${S.target} clear days this week`;$('#cap').textContent='since last use';$('#dayChip').textContent='Cut-down plan'}
- else{$('#cap').textContent=nextGrow();$('#dayChip').textContent='Day '+(d+1);if(d<1){roll($('#bigN'),h);$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{roll($('#bigN'),d);$('#bigL').textContent=d===1?'day clean':'days clean'}}
+ else{$('#cap').textContent=nextGrow();$('#dayChip').textContent='Day '+(d+1);if(d<1){roll($('#bigN'),h);$('#bigL').textContent=h===1?'hour clean':'hours clean'}else{roll($('#bigN'),d);$('#bigL').textContent=d===1?'day clean':'days clean'}
+  const gt=Math.min(1,Math.sqrt(el()/DAY/120));$('#bigN').style.color=mix('#f6f0fb','#ffcf73',gt);$('#bigN').style.textShadow=`0 2px 4px rgba(10,8,22,.35),0 6px 34px rgba(10,8,22,.55),0 0 ${Math.round(30*gt)}px rgba(255,190,90,${(.35*gt).toFixed(2)})`}
  const ck=$('#clock');if(!ck.children.length)ck.innerHTML=['days','hrs','min','sec'].map(l=>`<div><b></b><span>${l}</span></div>`).join('');
  [d,pad(h),pad(m),pad(s)].forEach((v,i)=>{const b=ck.children[i].firstChild;if(i===3){b.textContent=v}else roll(b,v)});
  const mm=Math.floor(e/6e4);wxTick();if(mm!==lastMin){lastMin=mm;drawScene();nightCheck();bloomCheck();if(!cut())milestoneCheck()}
@@ -852,8 +887,15 @@ const STOPS=[
 let roadObs;
 const togo=x=>x<1?Math.max(1,Math.ceil(x*24))+(Math.ceil(x*24)===1?' hour to go':' hours to go'):Math.ceil(x)+(Math.ceil(x)===1?' day to go':' days to go');
 $('#nowPill').onclick=openNow;
+let lbLast=-1,lbRaf=0,lbSeen=false;
+function lbDraw(v){const cur=growDays(),d=v>=1000?cur:Math.round(cur*v/1000*4)/4;$('#lbD').textContent=v>=1000?'Today':'Day '+(Math.floor(d)+1);if(d===lbLast)return;lbLast=d;
+ $('#lbS').innerHTML=sceneHTML(canonH(),d).replace(/id="([\w-]+)"/g,'id="lb$1"').replace(/url\(#([\w-]+)\)/g,'url(#lb$1)')}
+$('#lbR').addEventListener('input',e=>{const v=+e.target.value;cancelAnimationFrame(lbRaf);lbRaf=requestAnimationFrame(()=>lbDraw(v))});
+function lbIntro(){lbLast=-1;$('#lbR').value=0;lbDraw(0);if(lbSeen||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();lbSeen=true;const t0=performance.now(),T=2600;const st=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3),v=Math.round(e*1000);$('#lbR').value=v;lbDraw(v);if(k<1&&!lbDrag)requestAnimationFrame(st)};requestAnimationFrame(st)},{threshold:.6});io.observe($('.lookback'))}
+let lbDrag=false;$('#lbR').addEventListener('pointerdown',()=>lbDrag=true);
 function renderJourney(){
- renderNow();
+ renderNow();if(!cut())lbIntro();
  const d=el()/DAY,road=$('#road'),n=STOPS.length,gap=118,H=n*gap+40;road.style.height=H+'px';
  const nextI=STOPS.findIndex(s=>d<s[0]);
  const draw=()=>{
@@ -868,7 +910,7 @@ function renderJourney(){
    let dd='';for(let k=0;k<=20;k++){const tt=t*k/20,uu=1-tt;dd+=(k?'L':'M')+(uu**3*p0[0]+3*uu*uu*tt*c1[0]+3*uu*tt*tt*c2[0]+tt**3*p3[0]).toFixed(1)+' '+(uu**3*p0[1]+3*uu*uu*tt*c1[1]+3*uu*tt*tt*c2[1]+tt**3*p3[1]).toFixed(1)}done+=dd.replace(/^M[^L]*/,'')}
   else if(nextI<0){yx=P[n-1][0];yy=P[n-1][1]}
   road.innerHTML=`<svg aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0c8"/><stop offset="1" stop-color="#ffb48a"/></linearGradient></defs><path d="${path}" fill="none" stroke="#30264a" stroke-width="10" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#4a3d6a" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/><path d="${done}" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(255,180,138,.45))"/></svg>`+
-  STOPS.map((s,i)=>{const c=d>=s[0]?'done':i===nextI?'next':'';const r=i%2===0;return `<button class="stop ${c} press" data-i="${i}" style="left:${P[i][0]}px;top:${P[i][1]}px" aria-label="${s[1]}"><i></i></button><div class="slab ${r?'r':'l'}" style="top:${P[i][1]}px;${r?`left:${P[i][0]+30}px`:`right:${W-P[i][0]+30}px`}"><b>${s[1]}</b><span>${c==='done'?'Reached':i===nextI?togo(s[0]-d):s[2]}</span></div>`}).join('')+
+  STOPS.map((s,i)=>{const c=d>=s[0]?'done':i===nextI?'next':'';const r=i%2===0;return `<div class="lant ${c==='done'?'lit':''}" style="left:${P[i][0]+(r?-38:38)}px;top:${P[i][1]}px;--ld:${(i*.18).toFixed(2)}s"><b></b><i></i></div><button class="stop ${c} press" data-i="${i}" style="left:${P[i][0]}px;top:${P[i][1]}px" aria-label="${s[1]}"><i></i></button><div class="slab ${r?'r':'l'}" style="top:${P[i][1]}px;${r?`left:${P[i][0]+30}px`:`right:${W-P[i][0]+30}px`}"><b>${s[1]}</b><span>${c==='done'?'Reached':i===nextI?togo(s[0]-d):s[2]}</span></div>`}).join('')+
   `<div class="you" style="left:${yx}px;top:${yy}px"><i></i><div style="${(nextI<0?n-1:nextI)%2===0?'right:26px':'left:26px'};transform:translateY(-50%)">You</div></div>`;
  };
  draw();if(!roadObs){roadObs=new ResizeObserver(()=>draw());roadObs.observe(road)}
