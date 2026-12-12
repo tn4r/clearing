@@ -492,7 +492,7 @@ const skyAt=h=>{let i=0;while(SK[i+1][0]<=h)i++;const a=SK[i],b=SK[i+1],t=(h-a[0
 const dayLight=h=>Math.max(0,Math.min(1,Math.min((h-5.6)/1.6,(20.9-h)/1.4)));
 const hillF=[x=>268+12*Math.sin(x/85+1.3),x=>318+10*Math.sin(x/70+.4),x=>364+7*Math.sin(x/55+2)];
 const hillP=f=>{let p=`M-20 ${f(-20).toFixed(1)}`;for(let x=-10;x<=420;x+=10)p+=` L${x} ${f(x).toFixed(1)}`;return p+' V430 H-20Z'};
-const UNL=[[.5,'grass'],[2,'your first sprout'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[14,'a second tree and butterflies'],[21,'a rabbit'],[30,'a flock and a forest'],[45,'fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
+const UNL=[[.5,'grass and your first sprout'],[2,'your first tree'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[14,'a second tree and butterflies'],[21,'a rabbit'],[30,'a flock and a forest'],[45,'fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
 const growDays=()=>cut()?clearTotal():el()/DAY;
 function nextGrow(){const d=growDays(),u=UNL.find(x=>x[0]>d);if(!u)return 'Your world is in full bloom';const left=u[0]-d;return `Next to grow: ${u[1]}, ${left<1?Math.max(1,Math.ceil(left*24))+'h':Math.ceil(left)+(Math.ceil(left)===1?' day':' days')}`}
 let sceneKey='';
@@ -591,14 +591,8 @@ function drawScene(force){
  <g id="p1"><path d="${hillP(Y[1])}" fill="${land[1]}"/>${mid}
  <g class="fb" opacity="${(fog*.75).toFixed(2)}"><rect x="-60" y="296" width="520" height="90" fill="url(#fg)"/></g></g>
  <path d="${hillP(Y[2])}" fill="${land[2]}"/><path d="${hillP(Y[2]).split(' V')[0]}" fill="none" stroke="${mix('#ffffff',land[2],.6)}" stroke-opacity="${(.25*L+.1).toFixed(2)}"/>${front}${air}`;
- paraY=-1;para();
 }
-/* ---------- parallax ---------- */
-let paraY=-1;
-function para(){const y=Math.max(0,Math.min(700,scrollY));if(y===paraY||!$('#v-today').classList.contains('on'))return;paraY=y;const k=(scene.clientHeight/430)||1;
- [['pS',.42],['p0',.26],['p1',.13]].forEach(([id,f])=>{const g=document.getElementById(id);if(g)g.setAttribute('transform',`translate(0 ${(y*f/k).toFixed(1)})`)});
- const c=$('.hero .count');if(c){c.style.transform=`translateY(${(y*.22).toFixed(1)}px)`;c.style.opacity=Math.max(0,1-y/380).toFixed(3)}}
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let pr=0;addEventListener('scroll',()=>{if(!pr)pr=requestAnimationFrame(()=>{pr=0;para()})},{passive:true})}
+
 
 /* ---------- weather moments ---------- */
 const WX={c:null,x:null,raf:0,rain:0,rainT:0,drops:[],stars:[],sparks:[],starAt:0,w:0,h:0};
