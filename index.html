@@ -434,6 +434,7 @@ body.night .brand i{animation-duration:5s}
       <div class="swrow" style="margin-top:20px"><span>Sounds on wins and milestones</span><button class="sw" id="sSw" role="switch" aria-checked="true" aria-label="Sounds"><i></i></button></div>
       <div class="swrow"><span>Night mode after 10 PM</span><button class="sw" id="nSw" role="switch" aria-checked="true" aria-label="Night mode"><i></i></button></div>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
+      <p class="lbl" style="margin-top:6px;text-align:center;opacity:.6">Version 23</p>
     </div>
   </div>
 </section>
@@ -1144,7 +1145,7 @@ renderAll();route();setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastMin=-1;tick();renderMission();renderCheckin()}});
 
 /* ---------- offline install + optional sync ---------- */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.includes('claude')){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.includes('claude')){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}}catch(e){}
 const sn=$('#syncNote');sn.textContent='Everything is saved on this phone only.';
 (async()=>{
  try{
