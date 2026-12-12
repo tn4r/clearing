@@ -296,6 +296,18 @@ body.night .brand i{animation-duration:5s}
 #rbow .rbb{stroke-dasharray:100;stroke-dashoffset:100}
 #rbow.on .rbb{animation:rbd 3.2s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes rbd{to{stroke-dashoffset:0}}
+
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qg button{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:500 14px Inter,sans-serif;text-align:left;transition:background .3s,border-color .3s,transform .2s}
+.qg button .ic{width:18px;height:18px;flex:none;color:var(--peach)}
+.qg button:active{transform:scale(.96)}
+.qg button.done{background:rgba(255,159,176,.12);border-color:rgba(255,159,176,.35);color:var(--mute)}
+.qg button.done .ic{color:#ff9fb0}
+.jleg{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin-top:4px;font-size:13px;color:var(--mute)}
+.jleg span{display:inline-flex;align-items:center;gap:6px}.jleg i{width:8px;height:8px;border-radius:50%}.jleg b{color:var(--ink);font-weight:600}
+.jarTip{position:absolute;transform:translate(-50%,-100%) scale(.9);opacity:0;pointer-events:none;background:rgba(28,22,43,.92);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:center;white-space:nowrap;transition:opacity .25s,transform .35s var(--spring);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);z-index:2}
+.jarTip.on{opacity:1;transform:translate(-50%,-100%)}
+.jarTip b{display:block;font:500 14px Inter,sans-serif}.jarTip span{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -368,10 +380,13 @@ body.night .brand i{animation-duration:5s}
     </div>
     <div class="card">
       <div class="row between"><h3>Win jar</h3><span class="lbl" id="winN"></span></div>
-      <p class="lbl" style="margin-top:6px">Every win becomes a light. Watch it fill up.</p>
-      <div class="jar"><canvas id="jarC" aria-hidden="true"></canvas><div class="jarLast" id="jarLast"></div></div>
-      <div class="qw" id="qw"></div>
-      <div class="in"><input id="wIn" placeholder="Or type your own win" aria-label="Log a win"><button class="add press" id="wAdd" aria-label="Add win"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <p class="lbl" style="margin-top:6px">It fills itself. Every clean day, beaten craving, check-in and mission drops in a light. Tap a light to see what it was.</p>
+      <div class="jar"><canvas id="jarC" aria-label="Your win jar"></canvas><div class="jarTip" id="jarTip"></div><div class="jarLast" id="jarLast"></div></div>
+      <div class="jleg" id="jleg"></div>
+      <p class="lbl" style="margin-top:18px">Today I…</p>
+      <div class="qg" id="qw"></div>
+      <button class="link" id="wOwn" style="margin-top:10px">Write your own</button>
+      <div class="in" id="wInW" style="display:none"><input id="wIn" placeholder="Type a win" aria-label="Log a win"><button class="add press" id="wAdd" aria-label="Add win"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     </div>
     <div class="card">
       <h3 style="margin-bottom:4px">Back-up</h3>
@@ -538,6 +553,7 @@ $('#bloomCard')&&0;
 function sparkle(ox,oy){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx'),x=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0);
  const P=[];for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,v=Math.random()*3+1;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,r:Math.random()*2.2+1,a:1})}
  let f=0;(function run(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.03;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.a-=.012;x.globalAlpha=Math.max(0,p.a);const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'rgba(255,214,140,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*4,0,7);x.fill()});if(++f<90)requestAnimationFrame(run);else x.clearRect(0,0,innerWidth,innerHeight)})()}
+function auroraNote(){const d=growDays(),N=1-dayLight(canonH()),k=new Date(Date.now()-6*36e5).toDateString();if(!auroraOn(d,N)||S.aurSeen===k||!$('#v-today').classList.contains('on'))return;S.aurSeen=k;save();const c=$('#bloomCard');c.innerHTML=`<p class="lbl">Look up</p><b>Northern lights tonight</b><span>${STOPS.some(s=>d>=s[0]&&d<s[0]+1)?'They came out for your milestone.':'A rare night. You earned this sky.'}</span>`;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),6000);chime(true)}
 function nightCheck(){const h=new Date().getHours(),on=S.night!==false&&(h>=22||h<6);document.body.classList.toggle('night',on)}
 function drawScene(force){
  const now=new Date(),h=canonH(now),d=growDays();
@@ -553,6 +569,10 @@ function constellations(d,N){const n=Math.min(CSLOT.length,Math.floor(d/7));if(!
   const newest=i===n-1,len=Math.round(pts.reduce((a,p,j)=>j?a+Math.hypot(p[0]-pts[j-1][0],p[1]-pts[j-1][1]):0,0));
   out+=`<g opacity="${(Math.pow(N,1.5)*(newest?.95:.7)).toFixed(2)}"><path d="${ln}" fill="none" stroke="#cfd6ff" stroke-width=".6" stroke-opacity=".45" stroke-linecap="round" class="cline" style="stroke-dasharray:${len};stroke-dashoffset:${len};animation-delay:${(i*.25).toFixed(2)}s"/>${pts.map((p,j)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${j%2?1:1.3}" fill="#fff8e8" class="${newest?'cnew':''}" style="animation-delay:${(j*.4).toFixed(1)}s"/>`).join('')}</g>`}
  return out}
+function auroraOn(d,N){if(N<.6)return false;const k=new Date().toDateString();let r=0;for(const c of k)r=(r*31+c.charCodeAt(0))%9973;return STOPS.some(s=>d>=s[0]&&d<s[0]+1)||(d>=7&&d%7<1)||r%11===0}
+function auroraSVG(N){let out='<g class="aur" opacity="'+(Math.pow(N,2)*.85).toFixed(2)+'">';const bands=[[205,26,'a1',0],[178,22,'a2',1.4],[236,16,'a3',2.6]];
+ const GC=[['#7fffc4','#6fe0d0','#c48aff'],['#9affb0','#ff8ad8','#ff8ad8'],['#7fffd0','#6fd8ff','#a07aff']];
+ bands.forEach(([by,amp,cl,ph],b)=>{const g=GC[b];out+=`<defs><linearGradient id="aug${b}" gradientUnits="userSpaceOnUse" x1="0" y1="${by+amp+4}" x2="0" y2="${by-amp-110}"><stop offset="0" stop-color="${g[0]}" stop-opacity="0"/><stop offset=".22" stop-color="${g[0]}" stop-opacity=".6"/><stop offset=".6" stop-color="${g[1]}" stop-opacity=".22"/><stop offset="1" stop-color="${g[2]}" stop-opacity="0"/></linearGradient></defs><g class="${cl}">`;for(let i=0;i<84;i++){const x=-12+i*5.2,y=by+Math.sin(i/11+ph)*amp+Math.sin(i/4.2+ph*2)*4,hh=60+34*Math.sin(i/7+ph)+16*Math.sin(i/3.1);out+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} v-${hh.toFixed(1)}" stroke="url(#aug${b})" stroke-width="13" opacity="${(.16+.12*Math.sin(i/5+ph)).toFixed(2)}"${i%9===0?` class="afl" style="animation-delay:${(-i*.3).toFixed(1)}s"`:''}/>`}out+='</g>'});return out+'</g>'}
 function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  const p=Math.min(1,Math.log(1+d)/Math.log(91)),[st,sm,sl]=skyAt(h);
  const gS=Math.max(0,1-Math.abs(h-20.1)/1.1),gR=Math.max(0,1-Math.abs(h-6.1)/.9),G=Math.max(gS,gR);
@@ -601,6 +621,9 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
   <path d="M${ox-.7} ${oy-7.4} l.7 1.4 l.7 -1.4z" fill="#e8a64a"/></g>`}
  if(d>=12){[[292,0,1],[300,4,1.25],[307,1,.85],[284,6,.7]].forEach(([x,o,k],i)=>{const y=Y[2](x)+8+o,glo=N>.45,cap=glo?'#8ff6e4':mix('#e88a7a','#4a3550',N*.6);
   front+=`${glo?`<circle class="mglow" cx="${x}" cy="${y-6*k}" r="${9*k}" fill="url(#mug)" style="animation-delay:${-i*.8}s"/>`:''}<rect x="${x-1*k}" y="${y-6*k}" width="${2*k}" height="${6*k}" rx="${.8*k}" fill="${glo?'#cdeee8':'#efe2d0'}"/><path d="M${x-4.2*k} ${y-5.6*k} Q${x} ${y-12*k} ${x+4.2*k} ${y-5.6*k}Z" fill="${cap}"/>${glo?'':`<circle cx="${x-1.4*k}" cy="${y-8*k}" r="${.7*k}" fill="#fff"/><circle cx="${x+1.6*k}" cy="${y-7.2*k}" r="${.55*k}" fill="#fff"/>`}`})}
+ // petals in the wind
+ if(d>=3&&L>.25){const np=d>=90?14:d>=14?9:6,blos=d>=90;for(let i=0;i<np;i++){const fromTree=i%2===0&&d>=2,src=blos&&i%3===0?[70,Y[1](70)-30]:fromTree?[322-10+(i*7)%22,Y[2](322)-30-(i*5)%14]:[30+(i*53)%200,Y[2](30+(i*53)%200)+6],col=blos&&i%3===0?'#ffc8dc':fromTree?(i%4===0?leafL:'#ffd0c0'):['#ffb48a','#ff9fb0','#fff4e0','#b7a6ff'][i%4];
+  air+=`<g transform="translate(${src[0].toFixed(1)} ${src[1].toFixed(1)})"><ellipse class="pet pet${i%2}" rx="2.7" ry="1.4" fill="${col}" style="animation-delay:${(-i*1.9).toFixed(1)}s;animation-duration:${(11+(i%4)*2.2).toFixed(1)}s"/></g>`}}
  // dawn birds
  if(d>=7&&h>=5.7&&h<=7.6){for(let i=0;i<5;i++)air+=`<g class="dawn dawn${i%3}" style="animation-delay:${(i*.9).toFixed(1)}s"><path class="wing" d="M-6 0 q3 -3.5 6 0 q3 -3.5 6 0" stroke="${mix('#3a3050','#5a4060',G)}" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`}
  if(d>=.5&&d<2){const y=Y[2](322)+2,g=(d-.5)/1.5;front+=`<g class="gw" style="transform-origin:322px ${y}px;animation-delay:${wd(322)}s"><path d="M322 ${y} q0 ${-6-8*g} ${-3} ${-10-10*g}" stroke="${leaf}" stroke-width="2" fill="none"/><ellipse cx="${318}" cy="${y-10-10*g}" rx="${3+2*g}" ry="2" fill="${leafL}" transform="rotate(-30 318 ${y-10-10*g})"/></g>`}
@@ -653,6 +676,13 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  .bw{animation:bw 8s ease-in-out infinite}@keyframes bw{0%,100%{transform:skewX(0)}55%{transform:skewX(-4deg)}70%{transform:skewX(-2deg)}}
  .rays{animation:rot 120s linear infinite}.rays2{animation:rot2 80s linear infinite,rp 7s ease-in-out infinite}@keyframes rot{to{transform:rotate(360deg)}}@keyframes rot2{to{transform:rotate(-360deg)}}@keyframes rp{0%,100%{opacity:.5}50%{opacity:1}}
  .moonglow{animation:br 8s ease-in-out infinite}
+ .pet{opacity:0;animation:pet0 12s linear infinite}.pet1{animation-name:pet1}
+ @keyframes pet0{0%{transform:translate(0,0) rotate(0);opacity:0}6%{opacity:.95}25%{transform:translate(40px,-14px) rotate(160deg)}50%{transform:translate(85px,-4px) rotate(330deg)}75%{transform:translate(130px,-22px) rotate(500deg);opacity:.9}100%{transform:translate(190px,-8px) rotate(700deg);opacity:0}}
+ @keyframes pet1{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.9}30%{transform:translate(50px,-26px) rotate(-180deg)}60%{transform:translate(110px,-16px) rotate(-380deg)}100%{transform:translate(200px,-34px) rotate(-640deg);opacity:0}}
+ .a1{animation:aw1 18s ease-in-out infinite alternate}.a2{animation:aw2 23s ease-in-out infinite alternate}.a3{animation:aw1 29s ease-in-out infinite alternate-reverse}
+ @keyframes aw1{from{transform:translateX(-14px) skewX(-6deg)}to{transform:translateX(16px) skewX(5deg)}}@keyframes aw2{from{transform:translateX(12px) skewX(4deg) scaleY(.94)}to{transform:translateX(-18px) skewX(-5deg) scaleY(1.06)}}
+ .afl{animation:afl 3.8s ease-in-out infinite}@keyframes afl{0%,100%{opacity:.1}50%{opacity:.4}}
+ .aur{animation:aurin 4s ease-out}@keyframes aurin{from{opacity:0}}
  .newst{animation:newst 1.2s cubic-bezier(.34,1.56,.64,1) both}@keyframes newst{from{transform:scale(0);opacity:0}}
  .cline{animation:cdraw 2.4s cubic-bezier(.4,0,.2,1) forwards}@keyframes cdraw{to{stroke-dashoffset:0}}
  .cnew{animation:cnew 2.8s ease-in-out infinite}@keyframes cnew{50%{opacity:.35}}
@@ -680,8 +710,8 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  .fly{animation:fly 26s linear infinite}@keyframes fly{from{transform:translate(-90px,0)}to{transform:translate(470px,-40px)}}
  .wing{animation:wing .5s ease-in-out infinite alternate}@keyframes wing{to{transform:scaleY(.4)}}
  .ff{animation:ff 2.6s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.1}50%{opacity:1}}
- @media(prefers-reduced-motion:reduce){.newst,.cnew,.owl,.blink,.mglow,.dawn,.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
- <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${constellations(d,N)}${bow}${orb}${clouds}</g>
+ @media(prefers-reduced-motion:reduce){.pet,.a1,.a2,.a3,.afl,.newst,.cnew,.owl,.blink,.mglow,.dawn,.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
+ <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${auroraOn(d,N)?auroraSVG(N):''}${constellations(d,N)}${bow}${orb}${clouds}</g>
  <g id="p0"><path d="${hillP(Y[0])}" fill="${land[0]}"/>${G>.02?`<path d="${hillP(Y[0]).split(' V')[0]}" fill="none" stroke="#ffc08a" stroke-width="1.5" stroke-opacity="${(G*.55).toFixed(2)}"/>`:''}${back}
  <g class="fa" opacity="${(fog*.9).toFixed(2)}"><rect x="-60" y="236" width="520" height="110" fill="url(#fg)"/></g></g>
  <g id="p1"><path d="${hillP(Y[1])}" fill="${land[1]}"/>${G>.02?`<path d="${hillP(Y[1]).split(' V')[0]}" fill="none" stroke="#ffb08a" stroke-width="1.2" stroke-opacity="${(G*.45).toFixed(2)}"/>`:''}${mid}
@@ -751,7 +781,7 @@ function tick(){
   const gt=Math.min(1,Math.sqrt(el()/DAY/120));$('#bigN').style.color=mix('#f6f0fb','#ffcf73',gt);$('#bigN').style.textShadow=`0 2px 4px rgba(10,8,22,.35),0 6px 34px rgba(10,8,22,.55),0 0 ${Math.round(30*gt)}px rgba(255,190,90,${(.35*gt).toFixed(2)})`}
  const ck=$('#clock');if(!ck.children.length)ck.innerHTML=['days','hrs','min','sec'].map(l=>`<div><b></b><span>${l}</span></div>`).join('');
  [d,pad(h),pad(m),pad(s)].forEach((v,i)=>{const b=ck.children[i].firstChild;if(i===3){b.textContent=v}else roll(b,v)});
- const mm=Math.floor(e/6e4);wxTick();if(mm!==lastMin){lastMin=mm;drawScene();nightCheck();bloomCheck();if(!cut())milestoneCheck()}
+ const mm=Math.floor(e/6e4);wxTick();if(mm!==lastMin){lastMin=mm;drawScene();auroraNote();nightCheck();bloomCheck();if(!cut())milestoneCheck()}
 }
 
 /* ---------- companion note ---------- */
@@ -970,12 +1000,18 @@ const JQ=["People think about you way less than you think. They're busy worrying
 let jqI=Math.floor(Math.random()*JQ.length);
 const showJ=()=>{const q=$('#jq');q.classList.add('out');setTimeout(()=>{q.textContent=JQ[jqI%JQ.length];q.classList.remove('out')},250)};
 $('#jNext').onclick=()=>{jqI++;showJ();buzz()};
-const QW=['Spoke up','Said hi first','Said no to a smoke','Worked out','Got outside','Slept okay','Did something hard'];
+const QW=['Said no','Got outside','Spoke up','Exercised','Ate properly','Slept okay','Reached out','Felt good'];
+const LT={day:['#ffd27a','Clean days'],crave:['#8ff0c8','Cravings beaten'],check:['#b7a6ff','Check-ins'],mission:['#ffb48a','Missions'],win:['#ff9fb0','Your wins']};
+function lights(){const L=[],q=quitT(),nd=Math.floor((Date.now()-q)/DAY);for(let i=1;i<=nd;i++)L.push({k:'day',t:q+i*DAY,x:`Day ${i} clean`+(STOPS.some(s=>s[0]===i)?' · milestone':''),big:STOPS.some(s=>s[0]===i)});
+ (S.cravings||[]).filter(c=>c.beat||!c.tap).forEach(c=>L.push({k:'crave',t:c.t,x:'Rode out a craving'}));
+ Object.keys(S.checkins||{}).forEach(d=>L.push({k:'check',t:new Date(d).getTime()+43200000||0,x:'Checked in with yourself'}));
+ Object.keys(S.missions||{}).forEach(d=>{if(S.missions[d])L.push({k:'mission',t:new Date(d).getTime()+43200000||0,x:'Did the day\'s one thing'})});
+ (S.wins||[]).forEach(w=>L.push({k:'win',t:w.t,x:w.x}));return L.sort((a,b)=>a.t-b.t)}
 const MC=['#ffb48a','#b7a6ff','#8ff0c8','#ff9fb0','#ffcf9e','#a6c8ff'];
-const jc=$('#jarC');let balls=[],jarRaf=0,jarW=0,jarH=0,calm=0;const sprites={};
+let JL=[],JR=12,jSel=-1;const jc=$('#jarC');let balls=[],jarRaf=0,jarW=0,jarH=0,calm=0;const sprites={};
 function sprite(c){if(sprites[c])return sprites[c];const o=document.createElement('canvas'),d=devicePixelRatio||1,R=26;o.width=o.height=R*2*d;const x=o.getContext('2d');x.scale(d,d);let g=x.createRadialGradient(R,R,0,R,R,R);g.addColorStop(0,c+'aa');g.addColorStop(.45,c+'33');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,R*2,R*2);g=x.createRadialGradient(R-4,R-4,1,R,R,13);g.addColorStop(0,'#ffffff');g.addColorStop(.35,c);g.addColorStop(1,c);x.fillStyle=g;x.beginPath();x.arc(R,R,12,0,7);x.fill();return sprites[c]=o}
 function jarGeo(){const jw=Math.min(jarW*.6,240),x0=(jarW-jw)/2;return{x0,x1:x0+jw,top:58,bot:jarH-48,jw}}
-function step(){const g=jarGeo(),r=12;let ke=0;
+function step(){const g=jarGeo(),r=JR;let ke=0;
  for(const b of balls){b.vy+=.42;b.vx*=.992;b.vy*=.992;b.x+=b.vx;b.y+=b.vy;
   if(b.x<g.x0+r+4){b.x=g.x0+r+4;b.vx*=-.4}if(b.x>g.x1-r-4){b.x=g.x1-r-4;b.vx*=-.4}
   if(b.y>g.bot-r-4){b.y=g.bot-r-4;b.vy*=-.3;b.vx*=.9}}
@@ -988,7 +1024,7 @@ function drawJar(t){const x=jc.getContext('2d'),d=devicePixelRatio||1,g=jarGeo()
  // glass body
  path();let gr=x.createLinearGradient(g.x0,0,g.x1,0);gr.addColorStop(0,'rgba(183,166,255,.16)');gr.addColorStop(.5,'rgba(183,166,255,.04)');gr.addColorStop(1,'rgba(183,166,255,.12)');x.fillStyle=gr;x.fill();
  x.save();path();x.clip();x.globalCompositeOperation='lighter';const tw=t/900;
- balls.forEach((b,i)=>{const sp=sprite(MC[i%MC.length]),f=.85+.15*Math.sin(tw+i*1.7);x.globalAlpha=f;x.drawImage(sp,b.x-28,b.y-28,56,56)});x.restore();x.globalAlpha=1;
+ balls.forEach((b,i)=>{const lt=JL[b.i],c=lt?LT[lt.k][0]:MC[i%MC.length],sp=sprite(c),f=(lt&&lt.big?1:.82)+.15*Math.sin(tw+i*1.7),z=(lt&&lt.big?1.25:1)*(b.pop?Math.min(1,b.pop+=.06):1)*JR/12;x.globalAlpha=Math.min(1,f);x.drawImage(sp,b.x-28*z,b.y-28*z,56*z,56*z);if(i===jSel){x.globalAlpha=1;x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.beginPath();x.arc(b.x,b.y,JR+3,0,7);x.stroke()}});x.restore();x.globalAlpha=1;
  // rim + highlights
  path();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=2;x.stroke();
  x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(g.x0+14,g.top+50);x.lineTo(g.x0+14,g.bot-40);x.stroke();
@@ -996,23 +1032,34 @@ function drawJar(t){const x=jc.getContext('2d'),d=devicePixelRatio||1,g=jarGeo()
  // lid
  const lg=x.createLinearGradient(0,g.top-30,0,g.top-12);lg.addColorStop(0,'#5a4a80');lg.addColorStop(1,'#30264a');x.fillStyle=lg;x.beginPath();x.roundRect?x.roundRect(g.x0+neck-8,g.top-32,g.jw-2*neck+16,20,7):x.rect(g.x0+neck-8,g.top-32,g.jw-2*neck+16,20);x.fill();
  x.fillStyle='rgba(255,255,255,.15)';x.fillRect(g.x0+neck-2,g.top-29,g.jw-2*neck+4,2);
- if(!balls.length){x.fillStyle='#8a7fa0';x.font='14px Inter,sans-serif';x.textAlign='center';x.fillText('Empty for now',jarW/2,(g.top+g.bot)/2)}
+ if(!balls.length){x.fillStyle='#8a7fa0';x.font='14px Inter,sans-serif';x.textAlign='center';x.fillText('Your first light lands tomorrow',jarW/2,(g.top+g.bot)/2)}
 }
 function jarLoop(t){const ke=step();drawJar(t);calm=ke<.02?calm+1:0;if(calm<40||!matchMedia('(prefers-reduced-motion: reduce)').matches)jarRaf=requestAnimationFrame(jarLoop)}
 function sizeJar(){const r=jc.getBoundingClientRect();if(!r.width)return false;jarW=r.width;jarH=r.height;const d=devicePixelRatio||1;jc.width=jarW*d;jc.height=jarH*d;return true}
 function renderJar(drop){
- const w=S.wins;$('#winN').textContent=w.length+(w.length===1?' win':' wins');
- const last=w[w.length-1];$('#jarLast').textContent=last?'Latest: '+last.x:'';
- document.querySelector('.jar').style.setProperty('--glow',Math.min(.35,.04+w.length*.008).toFixed(3));
- if(!sizeJar())return;const g=jarGeo(),N=Math.min(w.length,110);
- if(drop&&balls.length<N){balls.push({x:jarW/2+(Math.random()-.5)*30,y:g.top-10,vx:(Math.random()-.5)*2,vy:2})}
- else if(balls.length!==N){balls=[];for(let i=0;i<N;i++)balls.push({x:g.x0+20+Math.random()*(g.jw-40),y:g.bot-20-i*3,vx:0,vy:0});for(let k=0;k<300;k++)step()}
+ JL=lights();const n=JL.length;$('#winN').textContent=n+(n===1?' light':' lights');
+ const last=JL[n-1];$('#jarLast').textContent=last?'Latest: '+last.x:'';
+ const cnt={};JL.forEach(l=>cnt[l.k]=(cnt[l.k]||0)+1);$('#jleg').innerHTML=Object.keys(LT).filter(k=>cnt[k]).map(k=>`<span><i style="background:${LT[k][0]};box-shadow:0 0 10px ${LT[k][0]}"></i><b>${cnt[k]}</b> ${LT[k][1].toLowerCase()}</span>`).join('');
+ const today0=new Date().toDateString(),doneT=new Set(S.wins.filter(w=>new Date(w.t).toDateString()===today0).map(w=>w.x));
+ $('#qw').innerHTML=QW.map(q=>`<button class="press ${doneT.has(q)?'done':''}" data-w="${esc(q)}"${doneT.has(q)?' disabled':''}><svg class="ic" viewBox="0 0 24 24">${doneT.has(q)?'<path d="M5 12.5l4.5 4.5L19 7"/>':'<path d="M12 6v12M6 12h12"/>'}</svg>${esc(q)}</button>`).join('');
+ document.querySelector('.jar').style.setProperty('--glow',Math.min(.35,.04+n*.006).toFixed(3));
+ if(!sizeJar())return;const g=jarGeo(),N=Math.min(n,150);JR=N>110?9:N>70?10.5:12;const off=n-N;
+ const mk=(i,top)=>({i:off+i,x:top?jarW/2+(Math.random()-.5)*30:g.x0+20+Math.random()*(g.jw-40),y:top?g.top-10:g.bot-20-i*3,vx:top?(Math.random()-.5)*2:0,vy:top?2:0,pop:top?.2:0});
+ if(drop&&balls.length<N){balls.push(mk(N-1,true));S.jarSeen=n;save()}
+ else if(balls.length!==N||balls.some((b,i)=>b.i!==off+i)){const seen=Math.min(N,Math.max(0,(S.jarSeen??n)-off));balls=[];for(let i=0;i<seen;i++)balls.push(mk(i,false));for(let k=0;k<300;k++)step();
+  clearInterval(jarDrop);if(seen<N&&document.querySelector('#v-me.on')){let i=seen;jarDrop=setInterval(()=>{if(i>=N){clearInterval(jarDrop);return}balls.push(mk(i++,true));chime(false);calm=0;if(!jarRaf)jarRaf=requestAnimationFrame(jarLoop)},420);const fresh=N-seen;setTimeout(()=>toast(fresh===1?'1 new light since last time':fresh+' new lights since last time'),300)}
+  if(document.querySelector('#v-me.on')){S.jarSeen=n;save()}}
  cancelAnimationFrame(jarRaf);jarRaf=requestAnimationFrame(jarLoop);
 }
+let jarDrop=0;
+jc.addEventListener('click',e=>{const r=jc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let bi=-1,bd=1e9;balls.forEach((b,i)=>{const d=(b.x-px)**2+(b.y-py)**2;if(d<bd){bd=d;bi=i}});
+ const tip=$('#jarTip');if(bi>=0&&bd<(JR+10)**2){jSel=bi;const b=balls[bi],l=JL[b.i];tip.innerHTML=`<b>${esc(l.x)}</b><span>${new Date(l.t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</span>`;tip.style.left=Math.max(70,Math.min(r.width-70,b.x))+'px';tip.style.top=(b.y-JR-10)+'px';tip.classList.add('on');clearTimeout(tip._t);tip._t=setTimeout(()=>{tip.classList.remove('on');jSel=-1},2600);buzz()}
+ else{balls.forEach(b=>{b.vx+=(Math.random()-.5)*7;b.vy-=3+Math.random()*5});calm=0;tip.classList.remove('on');jSel=-1;buzz()}
+ cancelAnimationFrame(jarRaf);jarRaf=requestAnimationFrame(jarLoop)});
 new ResizeObserver(()=>{if(document.querySelector('#v-me.on')){balls=[];renderJar(false)}}).observe(jc);
-$('#qw').innerHTML=QW.map(q=>`<button class="press" data-w="${esc(q)}">${esc(q)}</button>`).join('');
-const addWin=x=>{S.wins.push({t:Date.now(),x});save();renderJar(true);buzz();toast('Into the jar')};
-$('#qw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)addWin(b.dataset.w)});
+const addWin=x=>{S.wins.push({t:Date.now(),x});save();renderJar(true);buzz();chime(false)};
+$('#wOwn').onclick=()=>{$('#wInW').style.display='';$('#wOwn').style.display='none';$('#wIn').focus()};
+$('#qw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b&&!b.disabled)addWin(b.dataset.w)});
 $('#wAdd').onclick=()=>{const x=$('#wIn').value.trim();if(!x)return;$('#wIn').value='';addWin(x)};
 $('#wIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wAdd').click()});
 $('#nOn').onclick=()=>{S.night=true;save();renderSnd();nightCheck()};$('#nOff').onclick=()=>{S.night=false;save();renderSnd();nightCheck()};
