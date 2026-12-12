@@ -291,6 +291,11 @@ body.night .brand i{animation-duration:5s}
 #lbR::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--s3),var(--mint))}
 #lbR::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
 @media(prefers-reduced-motion:reduce){.lant.lit i{animation:none}}
+#rbow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 4s ease;mix-blend-mode:screen}
+#rbow.on{opacity:.55}
+#rbow .rbb{stroke-dasharray:100;stroke-dashoffset:100}
+#rbow.on .rbb{animation:rbd 3.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rbd{to{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -537,6 +542,17 @@ function nightCheck(){const h=new Date().getHours(),on=S.night!==false&&(h>=22||
 function drawScene(force){
  const now=new Date(),h=canonH(now),d=growDays();
  const key=Math.floor(h*6)+'|'+Math.floor(d*8)+'|'+S.mode;if(key===sceneKey&&!force)return;sceneKey=key;scene.innerHTML=sceneHTML(h,d)}
+function moonPhase(t=Date.now()){return (((t-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1+1)%1}
+function moonSVG(cx,cy,r,st){const f=moonPhase(),k=(1-Math.cos(2*Math.PI*f))/2,litR=(f<.5)!==true,rx=Math.max(.01,r*Math.abs(1-2*k)),o=litR?1:0,inn=k<.5?(litR?0:1):(litR?1:0);
+ const P=`M${cx} ${cy-r} A${r} ${r} 0 0 ${o} ${cx} ${cy+r} A${rx.toFixed(2)} ${r} 0 0 ${inn} ${cx} ${cy-r}Z`;
+ return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${mix(st,'#c8ccef',.16)}"/>${k>.02?`<path d="${P}" fill="#f3f1ff"/>`:''}<g fill="#c9c6e6" opacity="${(k*.5).toFixed(2)}"><circle cx="${cx-3}" cy="${cy-2}" r="2"/><circle cx="${cx+3.5}" cy="${cy+3}" r="1.5"/><circle cx="${cx+1}" cy="${cy-5.5}" r="1"/></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffffff" stroke-opacity=".08"/>`}
+const CSLOT=[[296,26],[236,44],[362,54],[30,222],[118,230],[206,226],[292,218],[370,186],[160,16],[20,34],[384,128],[248,142]];
+function constellations(d,N){const n=Math.min(CSLOT.length,Math.floor(d/7));if(!n||N<.35)return '';let out='';
+ for(let i=0;i<n;i++){let r=1000+i*97;const Rn=()=>(r=r*16807%2147483647)/2147483647,[ox,oy]=CSLOT[i],m=4+Math.floor(Rn()*3);
+  const pts=Array.from({length:m},(_,j)=>[ox+j*(30/m)+Rn()*8-4,oy+Rn()*20-10]);const ln=pts.map((p,j)=>(j?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const newest=i===n-1,len=Math.round(pts.reduce((a,p,j)=>j?a+Math.hypot(p[0]-pts[j-1][0],p[1]-pts[j-1][1]):0,0));
+  out+=`<g opacity="${(Math.pow(N,1.5)*(newest?.95:.7)).toFixed(2)}"><path d="${ln}" fill="none" stroke="#cfd6ff" stroke-width=".6" stroke-opacity=".45" stroke-linecap="round" class="cline" style="stroke-dasharray:${len};stroke-dashoffset:${len};animation-delay:${(i*.25).toFixed(2)}s"/>${pts.map((p,j)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${j%2?1:1.3}" fill="#fff8e8" class="${newest?'cnew':''}" style="animation-delay:${(j*.4).toFixed(1)}s"/>`).join('')}</g>`}
+ return out}
 function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  const p=Math.min(1,Math.log(1+d)/Math.log(91)),[st,sm,sl]=skyAt(h);
  const gS=Math.max(0,1-Math.abs(h-20.1)/1.1),gR=Math.max(0,1-Math.abs(h-6.1)/.9),G=Math.max(gS,gR);
@@ -550,7 +566,7 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  let orb='',orbX=0,orbY=0;
  if(h>=5.5&&h<=21){const t=Math.max(0,Math.min(1,(h-6)/14)),sx=338+16*t,sy=250-Math.sin(Math.PI*t)*185;orbX=sx;orbY=sy;const ry=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,w=.09,l=i%2?44:62;return `M${(sx+Math.cos(a-w)*18).toFixed(1)} ${(sy+Math.sin(a-w)*18).toFixed(1)} L${(sx+Math.cos(a)*l).toFixed(1)} ${(sy+Math.sin(a)*l).toFixed(1)} L${(sx+Math.cos(a+w)*18).toFixed(1)} ${(sy+Math.sin(a+w)*18).toFixed(1)}Z`}).join(' ');
   orb=`<g opacity="${(.18+.32*L).toFixed(2)}"><g class="rays" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rayg)"/></g><g class="rays2" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rayg)" transform="rotate(15 ${sx.toFixed(1)} ${sy.toFixed(1)})"/></g></g>`+`<circle class="sun" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="70" fill="url(#sg)" opacity="${(.5+.5*L).toFixed(2)}" style="transform-origin:${sx.toFixed(0)}px ${sy.toFixed(0)}px"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(16+4*G).toFixed(1)}" fill="${mix('#fff6e6','#ffb27a',G)}"/>`}
- else{const t=((h+24-21)%24)/9,mx=338+16*t,my=240-Math.sin(Math.PI*t)*175;orb=`<circle class="moonglow" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="64" fill="url(#mg)" style="transform-origin:${mx.toFixed(0)}px ${my.toFixed(0)}px"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#f3f1ff"/><circle cx="${(mx+5).toFixed(1)}" cy="${(my-3).toFixed(1)}" r="10.5" fill="${st}"/>`}
+ else{const t=((h+24-21)%24)/9,mx=338+16*t,my=240-Math.sin(Math.PI*t)*175;orb=`<circle class="moonglow" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="64" fill="url(#mg)" style="transform-origin:${mx.toFixed(0)}px ${my.toFixed(0)}px"/>${moonSVG(mx,my,12,st)}`}
  // ecosystem
  const Y=hillF;let back='',mid='',front='',air='';
  const tree=(x,y,g,col,lc,dc,sw)=>{const th=10+52*g,R0=4+22*g,tw=2+5*g,cy=y-th;return `<g class="sway" style="transform-origin:${x}px ${y}px;animation-delay:${sw}s"><path d="M${x-tw/2} ${y} L${x-tw*.3} ${cy+R0*.4} L${x+tw*.3} ${cy+R0*.4} L${x+tw/2} ${y}Z" fill="${bark}"/><g class="rustle" style="transform-origin:${x}px ${cy+R0*.4}px;animation-delay:${-sw*2.3}s"><circle cx="${x}" cy="${cy}" r="${R0}" fill="${dc}"/><circle cx="${x-R0*.55}" cy="${cy+R0*.15}" r="${R0*.72}" fill="${col}"/><circle cx="${x+R0*.5}" cy="${cy+R0*.2}" r="${R0*.68}" fill="${col}"/><circle cx="${x+R0*.05}" cy="${cy-R0*.35}" r="${R0*.78}" fill="${col}"/><circle cx="${x-R0*.25}" cy="${cy-R0*.55}" r="${R0*.38}" fill="${lc}" opacity=".9"/><circle class="lf" cx="${x+R0*.6}" cy="${cy-R0*.2}" r="${R0*.22}" fill="${lc}" opacity=".7" style="transform-origin:${x}px ${cy}px"/><circle class="lf lf2" cx="${x-R0*.7}" cy="${cy+R0*.05}" r="${R0*.2}" fill="${lc}" opacity=".55" style="transform-origin:${x}px ${cy}px"/></g></g>`};
@@ -601,7 +617,12 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
    <ellipse class="rip" cx="${px+rx*.35}" cy="${py+ry*.1}" rx="${rx*.4}" ry="${ry*.45}" fill="none" stroke="#ffffff" stroke-width=".7" style="transform-origin:${px+rx*.35}px ${py+ry*.1}px;animation-delay:-2.7s"/>
    <g class="lily"><ellipse cx="${px+rx*.55}" cy="${py-ry*.2}" rx="4.2" ry="1.6" fill="${leaf}"/><ellipse cx="${px-rx*.55}" cy="${py+ry*.3}" rx="3.4" ry="1.3" fill="${leafL}"/></g></g>
   ${[-1,-.82,.86].map((k,i)=>{const rx2=px+k*rx,ry2=py-ry*.2;return `<path class="gw" style="transform-origin:${rx2}px ${ry2}px;animation-delay:${wd(rx2)}s" d="M${rx2} ${ry2} q-1 -8 ${1+i} -${14+i*3} M${rx2+2} ${ry2} q1 -6 3 -${10+i*2}" stroke="${leafD}" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="${rx2+1+i}" cy="${ry2-14-i*3}" rx="1.1" ry="2.6" fill="${bark}"/>`}).join('')}`}
- const inPond=(x,y)=>pond&&Math.abs(x-pond[0])<26+22*pond[2]+6&&Math.abs(y-pond[1])<14;
+ const nst=Math.min(30,Math.floor(d)),stones=[];
+ if(nst>0){const cx0=212,cy0=432,c1x=232,c1y=360,cx1=144,cy1=Y[1](138)+4;for(let i=0;i<nst;i++){const t=(i+.5)/30,u=1-t,x=u*u*cx0+2*u*t*c1x+t*t*cx1,y=u*u*cy0+2*u*t*c1y+t*t*cy1,sz=1-t*.72,ox=(i%2?1:-1)*3.2*sz;stones.push([x+ox,y,sz])}
+  const sc=mix(mix('#b9b0c4','#8e88a0',.3),'#3a3650',N*.8),sh=mix(sc,'#000000',.3);
+  front+=stones.map(([x,y,z],i)=>`<g${i===nst-1?' class="newst" style="transform-origin:'+x.toFixed(1)+'px '+y.toFixed(1)+'px"':''}><ellipse cx="${x.toFixed(1)}" cy="${(y+.8*z).toFixed(1)}" rx="${(7*z).toFixed(1)}" ry="${(2.6*z).toFixed(1)}" fill="${sh}"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(6.6*z).toFixed(1)}" ry="${(2.3*z).toFixed(1)}" fill="${sc}"/><ellipse cx="${(x-1.5*z).toFixed(1)}" cy="${(y-.6*z).toFixed(1)}" rx="${(3*z).toFixed(1)}" ry="${(.8*z).toFixed(1)}" fill="#ffffff" opacity="${(.18+.12*L).toFixed(2)}"/></g>`).join('')}
+ const onStone=(x,y)=>stones.some(([sx,sy,z])=>Math.abs(x-sx)<9*z&&Math.abs(y-sy)<5);
+ const inPond=(x,y)=>onStone(x,y)||pond&&Math.abs(x-pond[0])<26+22*pond[2]+6&&Math.abs(y-pond[1])<14;
  // grass
  if(d>=.5){const n=Math.min(46,Math.floor(d*6)+4);for(let i=0;i<n;i++){const x=R()*420-10,y=Y[2](x)+3+R()*20,s=3+R()*4;if(inPond(x,y))continue;front+=`<path class="gw" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;animation-delay:${wd(x)}s" d="M${x-2} ${y} q1 ${-s} ${-2} ${-s*1.6} M${x} ${y} q0 ${-s} ${1} ${-s*1.9} M${x+2} ${y} q-1 ${-s} ${3} ${-s*1.5}" stroke="${R()>.5?leaf:leafL}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`}}
  // flowers
@@ -632,6 +653,9 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  .bw{animation:bw 8s ease-in-out infinite}@keyframes bw{0%,100%{transform:skewX(0)}55%{transform:skewX(-4deg)}70%{transform:skewX(-2deg)}}
  .rays{animation:rot 120s linear infinite}.rays2{animation:rot2 80s linear infinite,rp 7s ease-in-out infinite}@keyframes rot{to{transform:rotate(360deg)}}@keyframes rot2{to{transform:rotate(-360deg)}}@keyframes rp{0%,100%{opacity:.5}50%{opacity:1}}
  .moonglow{animation:br 8s ease-in-out infinite}
+ .newst{animation:newst 1.2s cubic-bezier(.34,1.56,.64,1) both}@keyframes newst{from{transform:scale(0);opacity:0}}
+ .cline{animation:cdraw 2.4s cubic-bezier(.4,0,.2,1) forwards}@keyframes cdraw{to{stroke-dashoffset:0}}
+ .cnew{animation:cnew 2.8s ease-in-out infinite}@keyframes cnew{50%{opacity:.35}}
  .owl{animation:owl 9s ease-in-out infinite}@keyframes owl{0%,40%,100%{transform:none}50%,75%{transform:rotate(-6deg)}}
  .blink{animation:blink 5s infinite}@keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
  .mglow{animation:mgl 3.6s ease-in-out infinite}@keyframes mgl{0%,100%{opacity:.55}50%{opacity:1}}
@@ -656,8 +680,8 @@ function sceneHTML(h,d){const L=dayLight(h),N=1-L;
  .fly{animation:fly 26s linear infinite}@keyframes fly{from{transform:translate(-90px,0)}to{transform:translate(470px,-40px)}}
  .wing{animation:wing .5s ease-in-out infinite alternate}@keyframes wing{to{transform:scaleY(.4)}}
  .ff{animation:ff 2.6s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.1}50%{opacity:1}}
- @media(prefers-reduced-motion:reduce){.owl,.blink,.mglow,.dawn,.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
- <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${bow}${orb}${clouds}</g>
+ @media(prefers-reduced-motion:reduce){.newst,.cnew,.owl,.blink,.mglow,.dawn,.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
+ <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${constellations(d,N)}${bow}${orb}${clouds}</g>
  <g id="p0"><path d="${hillP(Y[0])}" fill="${land[0]}"/>${G>.02?`<path d="${hillP(Y[0]).split(' V')[0]}" fill="none" stroke="#ffc08a" stroke-width="1.5" stroke-opacity="${(G*.55).toFixed(2)}"/>`:''}${back}
  <g class="fa" opacity="${(fog*.9).toFixed(2)}"><rect x="-60" y="236" width="520" height="110" fill="url(#fg)"/></g></g>
  <g id="p1"><path d="${hillP(Y[1])}" fill="${land[1]}"/>${G>.02?`<path d="${hillP(Y[1]).split(' V')[0]}" fill="none" stroke="#ffb08a" stroke-width="1.2" stroke-opacity="${(G*.45).toFixed(2)}"/>`:''}${mid}
@@ -707,7 +731,10 @@ function wxRun(){if(WX.raf)return;if(WX.w!==$(".hero").clientWidth||!WX.h)wxSize
  WX.raf=requestAnimationFrame(step)}
 function shootStar(){const W=WX.w;const x0=W*(.78+Math.random()*.2),y0=40+Math.random()*60,len=W*(.3+Math.random()*.12),a=Math.PI*(.8+Math.random()*.06);
  WX.stars.push({x0,y0,dx:Math.cos(a)*len,dy:Math.sin(a)*len*.55,d:1.1+Math.random()*.5,t:0,tail:90+Math.random()*50});WX.starAt=Date.now();wxRun()}
-function drizzle(sec){WX.rainT=Date.now()+sec*1000;$('.hero').classList.add('rainy');clearTimeout(WX.rt);WX.rt=setTimeout(()=>$('.hero').classList.remove('rainy'),sec*1000);wxRun()}
+function drizzle(sec){WX.rainT=Date.now()+sec*1000;$('.hero').classList.add('rainy');clearTimeout(WX.rt);WX.rt=setTimeout(()=>{$('.hero').classList.remove('rainy');if(dayLight(canonH())>.5&&Math.random()<.65)setTimeout(rainbow,1800)},sec*1000);wxRun()}
+function rainbow(){let r=$('#rbow');if(!r){r=document.createElementNS('http://www.w3.org/2000/svg','svg');r.id='rbow';r.setAttribute('viewBox','0 0 400 430');r.setAttribute('preserveAspectRatio','xMidYMax slice');$('.hero').insertBefore(r,$('.hero .topshade'))}
+ const C=['#ff8f9e','#ffb48a','#ffe08a','#9ff0b8','#8fd0ff','#a8a0ff','#d0a0ff'];r.innerHTML=`<defs><linearGradient id="rbf" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rbm"><rect width="400" height="430" fill="url(#rbf)"/></mask></defs><g mask="url(#rbm)" style="filter:blur(1.2px)">${C.map((c,i)=>`<path class="rbb" d="M${-10+i*4.2} 330 A${215-i*4.2} ${215-i*4.2} 0 0 1 ${410-i*4.2} 330" stroke="${c}" stroke-width="4.6" fill="none" pathLength="100" style="animation-delay:${(i*.08).toFixed(2)}s"/>`).join('')}</g>`;
+ r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('on'),32000)}
 let wxNext=Date.now()+6000;
 function wxTick(){if(ffWant()&&!WX.raf)wxRun();if(!WX.c||document.hidden||!$('#v-today').classList.contains('on')||matchMedia('(prefers-reduced-motion: reduce)').matches||cut())return;if(Date.now()<wxNext)return;
  const h=new Date().getHours(),night=dayLight(canonH())<.3;
