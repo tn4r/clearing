@@ -243,7 +243,8 @@ body.quit .quit-only{display:block}
 .rolled{display:inline-block;animation:rollin .7s var(--spring)}
 @keyframes rollin{0%{transform:translateY(45%);opacity:0;filter:blur(6px)}60%{text-shadow:0 0 30px rgba(255,220,180,.9)}100%{transform:none;opacity:1;filter:none}}
 .clock b.rolled{display:block}
-.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rip .38s cubic-bezier(.2,.8,.2,1) forwards;pointer-events:none}
+nav a .rip{background:rgba(255,255,255,.22);animation-duration:.3s}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .btn,.qw button,nav a,.sos,.in .add,.tog button,.dayp button,.seg button,.scale button{position:relative;overflow:hidden}
 .btn:active,.qw button:active,.sos:active{box-shadow:0 0 0 4px rgba(255,255,255,.08),0 0 24px rgba(255,180,138,.35)}
@@ -434,7 +435,7 @@ body.night .brand i{animation-duration:5s}
       <div class="swrow" style="margin-top:20px"><span>Sounds on wins and milestones</span><button class="sw" id="sSw" role="switch" aria-checked="true" aria-label="Sounds"><i></i></button></div>
       <div class="swrow"><span>Night mode after 10 PM</span><button class="sw" id="nSw" role="switch" aria-checked="true" aria-label="Night mode"><i></i></button></div>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
-      <p class="lbl" style="margin-top:6px;text-align:center;opacity:.6">Version 23</p>
+      <p class="lbl" style="margin-top:6px;text-align:center;opacity:.6">Version 24</p>
     </div>
   </div>
 </section>
@@ -1133,7 +1134,7 @@ function celebrate(from){
 }
 
 /* ---------- feel: ripple + sound ---------- */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.qw button,.sos,.in .add,.tog button,.dayp button,.seg button,.scale button');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=b.getBoundingClientRect(),sz=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);buzz()},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.qw button,nav a,.sos,.in .add,.tog button,.dayp button,.seg button,.scale button');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=b.getBoundingClientRect(),sz=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);buzz()},{passive:true});
 let actx;function chime(big){if(S.sound===false)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,notes=big?[523.25,659.25,783.99,1046.5]:[659.25,987.77];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.07,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+1.1);o.connect(g).connect(actx.destination);o.start(t+i*.09);o.stop(t+i*.09+1.2)})}catch(e){}}
 
 /* ---------- routing ---------- */
