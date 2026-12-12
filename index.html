@@ -308,6 +308,35 @@ body.night .brand i{animation-duration:5s}
 .jarTip{position:absolute;transform:translate(-50%,-100%) scale(.9);opacity:0;pointer-events:none;background:rgba(28,22,43,.92);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:center;white-space:nowrap;transition:opacity .25s,transform .35s var(--spring);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);z-index:2}
 .jarTip.on{opacity:1;transform:translate(-50%,-100%)}
 .jarTip b{display:block;font:500 14px Inter,sans-serif}.jarTip span{font-size:12px;color:var(--mute)}
+
+.mehi{margin-top:6px;font-size:14px;color:var(--mute)}
+.judge{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,rgba(255,180,138,.38),transparent 60%),radial-gradient(110% 90% at 100% 100%,rgba(255,143,158,.32),transparent 60%),linear-gradient(150deg,#3a2550,#24183a);border:1px solid rgba(255,180,138,.3);box-shadow:0 24px 60px -24px rgba(255,140,120,.45)}
+.judge::after{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,200,160,.12),transparent 30%);animation:jspin 14s linear infinite;pointer-events:none}
+@keyframes jspin{to{transform:rotate(360deg)}}
+.judge>*{position:relative;z-index:1}
+.judge .lbl{color:#ffcfb0}
+.judge .q{font-size:26px;color:#fff8f2;text-shadow:0 2px 20px rgba(255,150,120,.35)}
+.qmark{position:absolute!important;top:-18px;left:14px;font:300 140px/1 Sora,serif;color:rgba(255,200,170,.18);z-index:0!important}
+.jbtn{background:linear-gradient(135deg,#ffb48a,#ff8f9e);color:#2a1420;font-weight:600;box-shadow:0 10px 30px -10px rgba(255,143,158,.7)}
+.jarcard{background:radial-gradient(90% 60% at 50% 40%,rgba(143,240,200,.10),transparent 70%),var(--s1);border:1px solid rgba(143,240,200,.18)}
+.jarcard h3{color:#c9fbe6}
+.plan{background:radial-gradient(100% 80% at 100% 0%,rgba(183,166,255,.18),transparent 60%),var(--s1);border:1px solid rgba(183,166,255,.2)}
+.plan .seg button.on{background:linear-gradient(135deg,#b7a6ff,#8f7fe8);color:#1a1230}
+.setc{border:1px solid var(--line)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 4px 4px 2px;border-top:1px solid var(--line)}
+.swrow span{font-size:15px}
+.sw{flex:none;position:relative;width:52px;height:32px;border-radius:99px;border:0;background:rgba(255,255,255,.14);transition:background .3s var(--ease);padding:0;cursor:pointer}
+.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+.sw[aria-checked="true"]{background:linear-gradient(135deg,#8ff0c8,#5fd6a8)}
+.sw[aria-checked="true"] i{transform:translateX(20px)}
+.sw:active i{width:30px}.sw[aria-checked="true"]:active i{transform:translateX(16px)}
+.orbc{position:relative;display:grid;place-items:center;width:min(70vw,290px);aspect-ratio:1}
+.orbc .ring{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(143,240,200,.35))}
+.orbc #ringP{transition:stroke-dashoffset .5s linear}
+.wave{margin-top:18px}
+.wave svg{width:100%;height:64px;display:block;overflow:visible}
+#wvd{filter:drop-shadow(0 0 6px #ff9fb0)}
+#wvL{color:#ffd0da}
 </style>
 </head>
 <body>
@@ -367,18 +396,14 @@ body.night .brand i{animation-duration:5s}
 <!-- ============ ME ============ -->
 <section class="view" id="v-me">
   <div class="pad stack" style="padding-top:calc(22px + var(--sat))">
-    <h2>Me</h2>
-    <div class="card"><h3>My plan</h3><p class="mute" style="margin-top:6px;font-size:15px" id="planTxt"></p>
-      <div class="seg" role="tablist"><button id="mCut" role="tab">Cut down</button><button id="mQuit" role="tab">Quit fully</button></div>
-      <div class="cut-only"><div class="stepper"><span>Clear days a week</span><div class="row"><button id="tMinus" aria-label="Fewer">−</button><b id="tVal">5</b><button id="tPlus" aria-label="More">+</button></div></div>
-      <button class="btn soft press" id="editRules" style="margin-top:14px">Edit my rules</button></div>
-    </div>
+    <div><h2>Me</h2><p class="mehi" id="meHi"></p></div>
     <div class="card judge">
+      <span class="qmark" aria-hidden="true">“</span>
       <p class="lbl">Feeling judged?</p>
       <div class="q" id="jq"></div>
-      <button class="btn soft press" id="jNext" style="margin-top:14px">Another one</button>
+      <button class="btn press jbtn" id="jNext" style="margin-top:14px">Another one</button>
     </div>
-    <div class="card">
+    <div class="card jarcard">
       <div class="row between"><h3>Win jar</h3><span class="lbl" id="winN"></span></div>
       <p class="lbl" style="margin-top:6px">It fills itself. Every clean day, beaten craving, check-in and mission drops in a light. Tap a light to see what it was.</p>
       <div class="jar"><canvas id="jarC" aria-label="Your win jar"></canvas><div class="jarTip" id="jarTip"></div><div class="jarLast" id="jarLast"></div></div>
@@ -388,21 +413,20 @@ body.night .brand i{animation-duration:5s}
       <button class="link" id="wOwn" style="margin-top:10px">Write your own</button>
       <div class="in" id="wInW" style="display:none"><input id="wIn" placeholder="Type a win" aria-label="Log a win"><button class="add press" id="wAdd" aria-label="Add win"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     </div>
-    <div class="card">
-      <h3 style="margin-bottom:4px">Back-up</h3>
-      <a class="tel" href="tel:1800551800"><div><b>Kids Helpline</b><span>24/7, under 25s, free</span></div><em>1800 55 1800</em></a>
-      <a class="tel" href="tel:1800250015"><div><b>Alcohol &amp; Drug Hotline</b><span>24/7, free advice</span></div><em>1800 250 015</em></a>
-      <a class="tel" href="tel:131114"><div><b>Lifeline</b><span>24/7 crisis support</span></div><em>13 11 14</em></a>
+    <div class="card plan"><h3>My plan</h3><p class="mute" style="margin-top:6px;font-size:15px" id="planTxt"></p>
+      <div class="seg" role="tablist"><button id="mCut" role="tab">Cut down</button><button id="mQuit" role="tab">Quit fully</button></div>
+      <div class="cut-only"><div class="stepper"><span>Clear days a week</span><div class="row"><button id="tMinus" aria-label="Fewer">−</button><b id="tVal">5</b><button id="tPlus" aria-label="More">+</button></div></div>
+      <button class="btn soft press" id="editRules" style="margin-top:14px">Edit my rules</button></div>
     </div>
-    <div class="card">
+    <div class="card setc">
       <h3>Settings</h3>
       <label class="field" for="qt">Quit time</label><input id="qt" type="datetime-local">
       <label class="field" for="spend">Weekly spend on weed ($), to count money saved</label><input id="spend" type="number" inputmode="decimal" min="0" placeholder="0">
       <button class="btn mint press" id="saveSet" style="margin-top:24px">Save</button>
       <button class="btn press reset" id="slip2" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>I slipped. Reset my streak</button>
       <p class="lbl" style="margin-top:8px;text-align:center">Your longest streak and total clean time are kept.</p>
-      <div class="stepper" style="margin-top:20px"><span>Sounds on wins and milestones</span><div class="seg" style="margin:0;width:130px"><button id="sOn">On</button><button id="sOff">Off</button></div></div>
-      <div class="stepper" style="margin-top:12px"><span>Night mode after 10 PM</span><div class="seg" style="margin:0;width:130px"><button id="nOn">On</button><button id="nOff">Off</button></div></div>
+      <div class="swrow" style="margin-top:20px"><span>Sounds on wins and milestones</span><button class="sw" id="sSw" role="switch" aria-checked="true" aria-label="Sounds"><i></i></button></div>
+      <div class="swrow"><span>Night mode after 10 PM</span><button class="sw" id="nSw" role="switch" aria-checked="true" aria-label="Night mode"><i></i></button></div>
       <p class="lbl" id="syncNote" style="margin-top:16px;text-align:center"></p>
     </div>
   </div>
@@ -421,8 +445,9 @@ body.night .brand i{animation-duration:5s}
 <!-- craving mode -->
 <div class="ov" id="ride" role="dialog" aria-label="Ride out a craving">
   <div class="row between"><span class="lbl" id="rideT">10:00</span><button class="link" id="rideX" style="color:#fff">I'm okay now</button></div>
-  <div class="orbw"><div class="orb" id="orb"></div><div class="orbtxt"><b id="orbB">Breathe in</b><span id="orbS">through your nose</span></div></div>
+  <div class="orbw"><div class="orbc"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2.5"/><circle id="ringP" cx="60" cy="60" r="56" fill="none" stroke="url(#rgr)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 60 60)"/><defs><linearGradient id="rgr"><stop offset="0" stop-color="#8ff0c8"/><stop offset="1" stop-color="#ffb48a"/></linearGradient></defs></svg><div class="orb" id="orb"></div></div><div class="orbtxt"><b id="orbB">Breathe in</b><span id="orbS">through your nose</span></div></div>
   <p class="ovline" id="rideLine"></p>
+  <div class="wave"><svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fb0" stop-opacity=".5"/><stop offset="1" stop-color="#ff9fb0" stop-opacity="0"/></linearGradient><clipPath id="wvc"><rect id="wvr" width="0" height="64"/></clipPath></defs><path id="wvp" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/><path id="wvf" fill="url(#wvg)" clip-path="url(#wvc)"/><circle id="wvd" r="5" fill="#fff"/></svg><div class="row between"><span class="lbl" id="wvL">The wave is building</span><span class="lbl">Cravings peak, then fade</span></div></div>
 </div>
 
 <div class="sheet" id="sheet"><div id="sheetIn"></div></div>
@@ -888,7 +913,11 @@ $('#editWhy').onclick=editWhy;
 /* ---------- craving mode ---------- */
 const LINES=["It's a wave. It rises, peaks, and falls on its own.","You don't have to fight it. Just don't follow it.","Notice where you feel it. Chest? Hands? Just notice.","Think about tomorrow morning. Clear head, or reset counter?","This feeling has passed every single time before.","It's peaking now. Stay with it.","Every craving you ride out makes the next one weaker.","Still here. Still clean. Keep breathing."];
 let rideI,rideEnd,rideStart,breathI;
-function openRide(){
+const WV=t=>{const p=.35;return t<p?Math.sin(t/p*Math.PI/2):Math.exp(-(t-p)*3.2)};
+function waveInit(){let d='',f='M0 64';for(let i=0;i<=60;i++){const t=i/60,x=t*300,y=58-WV(t)*48;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);f+=' L'+x.toFixed(1)+' '+y.toFixed(1)}$('#wvp').setAttribute('d',d);$('#wvf').setAttribute('d',f+' L300 64Z')}
+function waveTick(){const t=Math.min(1,(Date.now()-rideStart)/6e5),x=t*300,y=58-WV(t)*48;$('#wvd').setAttribute('cx',x.toFixed(1));$('#wvd').setAttribute('cy',y.toFixed(1));$('#wvr').setAttribute('width',x.toFixed(1));$('#ringP').style.strokeDashoffset=(100-t*100).toFixed(2);
+ $('#wvL').textContent=t<.28?'The wave is building':t<.42?'Right at the peak. Hold on':t<.7?'Past the peak. It only drops from here':'Almost through it'}
+function openRide(){waveInit();
  S.cravings.push({t:Date.now(),tap:1});save();
  $('#ride').classList.add('on');rideStart=Date.now();rideEnd=Date.now()+6e5;let li=0;$('#rideLine').textContent=LINES[0];
  const orb=$('#orb');let inhale=true;
@@ -896,7 +925,7 @@ function openRide(){
  inhale=false;setTimeout(br,60);
  clearInterval(rideI);rideI=setInterval(()=>{const left=Math.max(0,rideEnd-Date.now());$('#rideT').textContent=Math.floor(left/6e4)+':'+pad(Math.floor(left%6e4/1e3));
   const k=Math.floor((Date.now()-rideStart)/2e4)%LINES.length;if(k!==li){li=k;const l=$('#rideLine');l.style.opacity=0;setTimeout(()=>{l.textContent=LINES[k];l.style.opacity=1},500)}
-  if(left<=0)closeRide(true)},500);
+  waveTick();if(left<=0)closeRide(true)},500);
 }
 function closeRide(done){
  clearInterval(rideI);clearTimeout(breathI);$('#ride').classList.remove('on');
@@ -910,8 +939,7 @@ const NOW=[
  [0,6,'The first few hours',"Pretty normal, maybe a little flat. The last high is still wearing off, and part of you is already bargaining: \"just one more before I stop\".","There's still THC in your system, so your brain hasn't noticed much yet. The habit is louder than the chemistry right now: the times, places and routines you'd normally smoke at.","Get rid of anything you'd smoke with, and plan the next few hours so there's no empty time."],
  [6,12,'Hours 6 to 12',"Restless and a bit irritable. Your mind keeps drifting back to it, especially at the times you'd usually smoke.","THC levels are dropping. Your brain has been relying on it to calm you down and help you sleep, and it's starting to notice it's gone.","Stay busy with your hands and body. Eat something, even if it's small. Tell yourself the urge is just your old routine talking."],
  [12,24,'Hours 12 to 24',"Edgy, short-tempered, maybe anxious. Sleep tonight might be broken, with weird or vivid dreams if you do drop off.","Withdrawal is starting. Your brain's cannabinoid system turned itself down while you were using every day, so without THC it's running low on its own calm signal.","Lower your expectations for tonight's sleep. Phone away, lights low, and if you can't sleep, just rest. It still counts."],
- [24,36,'Day 2, first half',"This is often where it really bites. Sweaty, hot then cold, a queasy stomach, no appetite, a short fuse and a strong \"just get it over with\" pull. Feeling like your life is a mess right now is very normal. It's mostly withdrawal talking.","You're now properly in withdrawal. Your stress system is running hot, which causes the sweats, the temperature swings and the nausea. Your appetite and gut are confused because THC was doing some of their job.","Sip water or an electrolyte drink, nibble plain food, take a lukewarm shower, and do one Craving wave whenever the pull peaks. This stretch is the hump, and you're on it."],
- [36,48,'Day 2, second half',"Much the same as earlier in the day, maybe worse at night. Irritable, anxious, restless legs, can't settle. Cravings come in waves, strong for a few minutes and then easing.","Symptoms are climbing toward their peak. Your body is clearing THC and your brain is starting to rebuild its own system, which is uncomfortable but is exactly the repair you want.","Plan your evening before it starts. Be around people if you can, and be honest that you're a bit off. Get through tonight and you're into the peak window, which ends."],
+ [24,48,'Day 2',"This is often where it really bites. Sweaty, hot then cold, a queasy stomach, no appetite, a short fuse and a strong \"just get it over with\" pull. Feeling like your life is a mess right now is very normal. It's mostly withdrawal talking.","You're now properly in withdrawal. Your stress system is running hot, which causes the sweats, the temperature swings and the nausea. Your appetite and gut are confused because THC was doing some of their job.","Sip water or an electrolyte drink, nibble plain food, take a lukewarm shower, and do one Craving wave whenever the pull peaks. This stretch is the hump, and you're on it."],
  [48,72,'Day 3',"Often the toughest day. Your mood can swing fast, sleep is bad, dreams are intense, and you might feel low or anxious for no clear reason.","You're near or at the peak. The brain's receptors are starting to recover, but it takes time, and until then everything feels a bit raw.","Keep it simple: eat, move, shower, sleep when you can. Every hour today is doing real work. Most people who make it past day 3 are past the worst of the physical side."],
  [72,120,'Days 4 and 5',"Still rough, but with gaps where you feel almost normal. Sleep is patchy, dreams are vivid, and your appetite starts coming back.","The physical symptoms are at their peak or just starting to turn down. Your body is getting used to running on its own again.","Notice the good hours, because they're the preview. Get some sunlight early in the day to help your sleep reset."],
  [120,168,'Days 6 and 7',"Edges softening. Your head feels clearer in the mornings, and your memory and focus are often noticeably sharper by now. Cravings are less constant and more tied to triggers like boredom or certain people.","The peak is passing. The cognitive fog lifts fast in the first week, but the habit loops haven't changed yet.","This is when \"I've got it now, one won't hurt\" shows up. It's a trap. Keep the boredom kit close."],
@@ -1001,7 +1029,7 @@ let jqI=Math.floor(Math.random()*JQ.length);
 const showJ=()=>{const q=$('#jq');q.classList.add('out');setTimeout(()=>{q.textContent=JQ[jqI%JQ.length];q.classList.remove('out')},250)};
 $('#jNext').onclick=()=>{jqI++;showJ();buzz()};
 const QW=['Said no','Got outside','Spoke up','Exercised','Ate properly','Slept okay','Reached out','Felt good'];
-const LT={day:['#ffd27a','Clean days'],crave:['#8ff0c8','Cravings beaten'],check:['#b7a6ff','Check-ins'],mission:['#ffb48a','Missions'],win:['#ff9fb0','Your wins']};
+const LT={day:['#ffd27a','Clean days','clean day'],crave:['#8ff0c8','Cravings beaten','craving beaten'],check:['#b7a6ff','Check-ins','check-in'],mission:['#ffb48a','Missions','mission'],win:['#ff9fb0','Your wins','win of yours']};
 function lights(){const L=[],q=quitT(),nd=Math.floor((Date.now()-q)/DAY);for(let i=1;i<=nd;i++)L.push({k:'day',t:q+i*DAY,x:`Day ${i} clean`+(STOPS.some(s=>s[0]===i)?' · milestone':''),big:STOPS.some(s=>s[0]===i)});
  (S.cravings||[]).filter(c=>c.beat||!c.tap).forEach(c=>L.push({k:'crave',t:c.t,x:'Rode out a craving'}));
  Object.keys(S.checkins||{}).forEach(d=>L.push({k:'check',t:new Date(d).getTime()+43200000||0,x:'Checked in with yourself'}));
@@ -1036,10 +1064,11 @@ function drawJar(t){const x=jc.getContext('2d'),d=devicePixelRatio||1,g=jarGeo()
 }
 function jarLoop(t){const ke=step();drawJar(t);calm=ke<.02?calm+1:0;if(calm<40||!matchMedia('(prefers-reduced-motion: reduce)').matches)jarRaf=requestAnimationFrame(jarLoop)}
 function sizeJar(){const r=jc.getBoundingClientRect();if(!r.width)return false;jarW=r.width;jarH=r.height;const d=devicePixelRatio||1;jc.width=jarW*d;jc.height=jarH*d;return true}
-function renderJar(drop){
+function renderMeHi(){const d=Math.floor(el()/DAY),n=lights().length;$('#meHi').innerHTML=`<span style="color:var(--peach)">Day ${d+1}</span> · <span style="color:var(--mint)">${n} light${n===1?'':'s'}</span> · <span style="color:var(--lilac)">${(()=>{const c=(S.cravings||[]).filter(c=>c.beat||!c.tap).length;return c+(c===1?' craving':' cravings')})()} beaten</span>`}
+function renderJar(drop){renderMeHi();
  JL=lights();const n=JL.length;$('#winN').textContent=n+(n===1?' light':' lights');
  const last=JL[n-1];$('#jarLast').textContent=last?'Latest: '+last.x:'';
- const cnt={};JL.forEach(l=>cnt[l.k]=(cnt[l.k]||0)+1);$('#jleg').innerHTML=Object.keys(LT).filter(k=>cnt[k]).map(k=>`<span><i style="background:${LT[k][0]};box-shadow:0 0 10px ${LT[k][0]}"></i><b>${cnt[k]}</b> ${LT[k][1].toLowerCase()}</span>`).join('');
+ const cnt={};JL.forEach(l=>cnt[l.k]=(cnt[l.k]||0)+1);$('#jleg').innerHTML=Object.keys(LT).filter(k=>cnt[k]).map(k=>`<span><i style="background:${LT[k][0]};box-shadow:0 0 10px ${LT[k][0]}"></i><b>${cnt[k]}</b> ${cnt[k]===1?LT[k][2]:LT[k][1].toLowerCase()}</span>`).join('');
  const today0=new Date().toDateString(),doneT=new Set(S.wins.filter(w=>new Date(w.t).toDateString()===today0).map(w=>w.x));
  $('#qw').innerHTML=QW.map(q=>`<button class="press ${doneT.has(q)?'done':''}" data-w="${esc(q)}"${doneT.has(q)?' disabled':''}><svg class="ic" viewBox="0 0 24 24">${doneT.has(q)?'<path d="M5 12.5l4.5 4.5L19 7"/>':'<path d="M12 6v12M6 12h12"/>'}</svg>${esc(q)}</button>`).join('');
  document.querySelector('.jar').style.setProperty('--glow',Math.min(.35,.04+n*.006).toFixed(3));
@@ -1062,9 +1091,9 @@ $('#wOwn').onclick=()=>{$('#wInW').style.display='';$('#wOwn').style.display='no
 $('#qw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b&&!b.disabled)addWin(b.dataset.w)});
 $('#wAdd').onclick=()=>{const x=$('#wIn').value.trim();if(!x)return;$('#wIn').value='';addWin(x)};
 $('#wIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wAdd').click()});
-$('#nOn').onclick=()=>{S.night=true;save();renderSnd();nightCheck()};$('#nOff').onclick=()=>{S.night=false;save();renderSnd();nightCheck()};
-function renderSnd(){$('#nOn').classList.toggle('on',S.night!==false);$('#nOff').classList.toggle('on',S.night===false);$('#sOn').classList.toggle('on',S.sound!==false);$('#sOff').classList.toggle('on',S.sound===false)}
-$('#sOn').onclick=()=>{S.sound=true;save();renderSnd();chime(false)};$('#sOff').onclick=()=>{S.sound=false;save();renderSnd()};
+$('#nSw').onclick=()=>{S.night=S.night===false;save();renderSnd();nightCheck();buzz()};
+function renderSnd(){$('#nSw').setAttribute('aria-checked',S.night!==false);$('#sSw').setAttribute('aria-checked',S.sound!==false)}
+$('#sSw').onclick=()=>{S.sound=S.sound===false;save();renderSnd();if(S.sound)chime(false)};
 function renderSet(){renderSnd();$('#qt').value=li(quitT());$('#spend').value=S.spend||''}
 $('#saveSet').onclick=()=>{const t=new Date($('#qt').value).getTime();if(!t||t>Date.now())return toast('Pick a time in the past');if(!S.slips.length)S.firstQuit=new Date(t).toISOString();S.quit=new Date(t).toISOString();S.spend=Math.max(0,+$('#spend').value||0);S.celebrated=MSD.filter(x=>x<=(Date.now()-t)/DAY);save();renderAll();toast('Saved')};
 
