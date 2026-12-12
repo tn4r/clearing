@@ -487,16 +487,23 @@ const stars=[];for(let i=0;i<140;i++)stars.push([rnd()*400,rnd()*230,rnd()*1.2+.
 const lerp=(a,b,t)=>a+(b-a)*t;
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.substr(i,2),16),parseInt(b.substr(i,2),16),t)).toString(16).padStart(2,'0')).join('');
 window.__st=stars;
-const SK=[[0,'#070816','#121635','#1d1f45'],[4.8,'#0b0e2a','#1f2250','#3a2f5e'],[6,'#2b2d6e','#c46b8a','#ffb48a'],[7.5,'#3f7fd0','#8fbbe6','#ffe3c4'],[12,'#2f7fe0','#79bdf0','#cfeaff'],[16.5,'#3a78c8','#8fb8e0','#ffe6bd'],[19.4,'#3b3a7a','#d07a8f','#ffb87a'],[20.8,'#1a1840','#4a3570','#a05a7a'],[22,'#0a0b1e','#151a3a','#262a50'],[24,'#070816','#121635','#1d1f45']];
+const SK=[[0,'#070816','#121635','#1d1f45'],[4.8,'#0b0e2a','#1f2250','#3a2f5e'],[5.5,'#1e1d55','#7a3f78','#e07a6a'],[6.1,'#2f3478','#d77a92','#ffb27a'],[6.7,'#3a5aa8','#c9a0b8','#ffd2a0'],[7.5,'#3f7fd0','#8fbbe6','#ffe3c4'],[12,'#2f7fe0','#79bdf0','#cfeaff'],[16.5,'#3a78c8','#8fb8e0','#ffe6bd'],[19.2,'#3d4a92','#c98aa6','#ffc98a'],[19.9,'#3a2f78','#e0708e','#ff9a5c'],[20.5,'#241d58','#8a3f7a','#f0705a'],[21.1,'#14123a','#3e2a66','#8a4870'],[22,'#0a0b1e','#151a3a','#262a50'],[24,'#070816','#121635','#1d1f45']];
 const skyAt=h=>{let i=0;while(SK[i+1][0]<=h)i++;const a=SK[i],b=SK[i+1],t=(h-a[0])/(b[0]-a[0]);return [1,2,3].map(k=>mix(a[k],b[k],t))};
+function sunTimes(dt,lat=-37.81,lon=144.96){const start=new Date(dt.getFullYear(),0,0),n=Math.floor((dt-start)/864e5),g=2*Math.PI/365*(n-1),
+ eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+ de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+ la=lat*Math.PI/180,ha=Math.acos(Math.cos(90.833*Math.PI/180)/(Math.cos(la)*Math.cos(de))-Math.tan(la)*Math.tan(de))*180/Math.PI,tz=-dt.getTimezoneOffset();
+ const f=m=>(((m+tz)/60)%24+24)%24;return [f(720-4*(lon+ha)-eq),f(720-4*(lon-ha)-eq)]}
+let SUNC=['',0,0];function canonH(now=new Date()){const k=now.toDateString();if(SUNC[0]!==k)SUNC=[k,...sunTimes(now)];const [,sr,ss]=SUNC,h=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+ if(h>=sr&&h<=ss)return 6+(h-sr)/(ss-sr)*14.2;const ns=(h<sr?h+24:h)-ss,nl=sr+24-ss;return (20.2+ns/nl*9.8)%24}
 const dayLight=h=>Math.max(0,Math.min(1,Math.min((h-5.6)/1.6,(20.9-h)/1.4)));
 const hillF=[x=>268+12*Math.sin(x/85+1.3),x=>318+10*Math.sin(x/70+.4),x=>364+7*Math.sin(x/55+2)];
 const hillP=f=>{let p=`M-20 ${f(-20).toFixed(1)}`;for(let x=-10;x<=420;x+=10)p+=` L${x} ${f(x).toFixed(1)}`;return p+' V430 H-20Z'};
-const UNL=[[.5,'grass and your first sprout'],[2,'your first tree'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[14,'a second tree and butterflies'],[21,'a rabbit'],[30,'a flock and a forest'],[45,'fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
+const UNL=[[.5,'grass and your first sprout'],[2,'your first tree'],[3,'wildflowers'],[7,'a bird'],[10,'bushes'],[14,'a second tree and butterflies'],[17,'a little pond'],[21,'a rabbit'],[30,'a flock and a forest'],[35,'a tiny cabin'],[45,'a swarm of fireflies'],[60,'a deer'],[90,'a blossom tree'],[180,'a rainbow']];
 const growDays=()=>cut()?clearTotal():el()/DAY;
 function nextGrow(){const d=growDays(),u=UNL.find(x=>x[0]>d);if(!u)return 'Your world is in full bloom';const left=u[0]-d;return `Next to grow: ${u[1]}, ${left<1?Math.max(1,Math.ceil(left*24))+'h':Math.ceil(left)+(Math.ceil(left)===1?' day':' days')}`}
 let sceneKey='';
-const POS={0.5:[200,372],2:[322,350],3:[200,368],7:[334,258],10:[262,318],14:[372,270],21:[262,362],30:[200,110],45:[200,330],60:[232,300],90:[70,280],180:[210,170]};
+const POS={17:[112,395],35:[138,300],0.5:[200,372],2:[322,350],3:[200,368],7:[334,258],10:[262,318],14:[372,270],21:[262,362],30:[200,110],45:[200,330],60:[232,300],90:[70,280],180:[210,170]};
 function bloomCheck(){const d=growDays();if(!S.grown){S.grown=UNL.filter(u=>d>=u[0]).map(u=>u[0]);save();return}
  const fresh=UNL.filter(u=>d>=u[0]&&!S.grown.includes(u[0]));if(!fresh.length)return;fresh.forEach(u=>S.grown.push(u[0]));save();
  const u=fresh[fresh.length-1];if(!$('#v-today').classList.contains('on')){S.pendingBloom=u[0];save();return}bloom(u)}
@@ -512,19 +519,20 @@ function sparkle(ox,oy){if(matchMedia('(prefers-reduced-motion: reduce)').matche
  let f=0;(function run(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.03;p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.a-=.012;x.globalAlpha=Math.max(0,p.a);const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'rgba(255,214,140,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*4,0,7);x.fill()});if(++f<90)requestAnimationFrame(run);else x.clearRect(0,0,innerWidth,innerHeight)})()}
 function nightCheck(){const h=new Date().getHours(),on=S.night!==false&&(h>=22||h<6);document.body.classList.toggle('night',on)}
 function drawScene(force){
- const now=new Date(),h=now.getHours()+now.getMinutes()/60,d=growDays(),L=dayLight(h),N=1-L;
+ const now=new Date(),h=canonH(now),d=growDays(),L=dayLight(h),N=1-L;
  const key=Math.floor(h*6)+'|'+Math.floor(d*8)+'|'+S.mode;if(key===sceneKey&&!force)return;sceneKey=key;
  const p=Math.min(1,Math.log(1+d)/Math.log(91)),[st,sm,sl]=skyAt(h);
+ const gS=Math.max(0,1-Math.abs(h-20.1)/1.1),gR=Math.max(0,1-Math.abs(h-6.1)/.9),G=Math.max(gS,gR);
  let r=777;const R=()=>(r=r*16807%2147483647)/2147483647;
  const green=Math.min(1,.25+d/20);
- const land=[mix(mix('#8f8aa8','#a9cf98',green),'#2a3352',N*.85),mix(mix('#6f6a8a','#6fae6c',green),'#1d2740',N*.85),mix(mix('#4e4868','#4d9156',green),'#141c30',N*.85)];
+ const land=[mix(mix(mix('#8f8aa8','#a9cf98',green),'#2a3352',N*.85),'#b0607a',G*.35),mix(mix(mix('#6f6a8a','#6fae6c',green),'#1d2740',N*.85),'#8a4a5e',G*.28),mix(mix(mix('#4e4868','#4d9156',green),'#141c30',N*.85),'#5a3648',G*.22)];
  const leaf=mix('#3f8a4a','#1c3a2c',N*.8),leafL=mix('#7cc46a','#2f5a40',N*.8),leafD=mix('#2c6a3a','#12261d',N*.8),bark=mix('#7a5236','#2e2230',N*.7);
  // stars + moon/sun
  let stars='';const lit=Math.min(140,Math.max(1,Math.ceil(d)));stars.forEach;
- window.__st.forEach((s,i)=>{const on=i<lit;const o=N*(on?.7+s[3]*.3:.15+s[3]*.2);if(o>.03)stars+=`<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${(s[2]*(on?1.6:1)).toFixed(2)}" fill="#fff6e6" opacity="${o.toFixed(2)}"${on?` class="tw" style="animation-delay:${(s[3]*4).toFixed(2)}s"`:''}/>`});
+ window.__st.forEach((s,i)=>{const on=i<lit;const o=Math.pow(N,1.6)*(on?.7+s[3]*.3:.15+s[3]*.2);if(o>.03)stars+=`<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${(s[2]*(on?1.25:.9)).toFixed(2)}" fill="#fff6e6" opacity="${o.toFixed(2)}"${on?` class="tw" style="animation-delay:${(s[3]*4).toFixed(2)}s"`:''}/>`});
  let orb='',orbX=0,orbY=0;
  if(h>=5.5&&h<=21){const t=Math.max(0,Math.min(1,(h-6)/14)),sx=338+16*t,sy=250-Math.sin(Math.PI*t)*185;orbX=sx;orbY=sy;const ry=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,w=.09,l=i%2?44:62;return `M${(sx+Math.cos(a-w)*18).toFixed(1)} ${(sy+Math.sin(a-w)*18).toFixed(1)} L${(sx+Math.cos(a)*l).toFixed(1)} ${(sy+Math.sin(a)*l).toFixed(1)} L${(sx+Math.cos(a+w)*18).toFixed(1)} ${(sy+Math.sin(a+w)*18).toFixed(1)}Z`}).join(' ');
-  orb=`<g opacity="${(.18+.32*L).toFixed(2)}"><g class="rays" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)"/></g><g class="rays2" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)" transform="rotate(15 ${sx.toFixed(1)} ${sy.toFixed(1)})"/></g></g>`+`<circle class="sun" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="70" fill="url(#sg)" opacity="${(.5+.5*L).toFixed(2)}" style="transform-origin:${sx.toFixed(0)}px ${sy.toFixed(0)}px"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="16" fill="#fff6e6"/>`}
+  orb=`<g opacity="${(.18+.32*L).toFixed(2)}"><g class="rays" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)"/></g><g class="rays2" style="transform-origin:${sx.toFixed(1)}px ${sy.toFixed(1)}px"><path d="${ry}" fill="url(#rg)" transform="rotate(15 ${sx.toFixed(1)} ${sy.toFixed(1)})"/></g></g>`+`<circle class="sun" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="70" fill="url(#sg)" opacity="${(.5+.5*L).toFixed(2)}" style="transform-origin:${sx.toFixed(0)}px ${sy.toFixed(0)}px"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(16+4*G).toFixed(1)}" fill="${mix('#fff6e6','#ffb27a',G)}"/>`}
  else{const t=((h+24-21)%24)/9,mx=338+16*t,my=240-Math.sin(Math.PI*t)*175;orb=`<circle class="moonglow" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="64" fill="url(#mg)" style="transform-origin:${mx.toFixed(0)}px ${my.toFixed(0)}px"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#f3f1ff"/><circle cx="${(mx+5).toFixed(1)}" cy="${(my-3).toFixed(1)}" r="10.5" fill="${st}"/>`}
  // ecosystem
  const Y=hillF;let back='',mid='',front='',air='';
@@ -538,16 +546,39 @@ function drawScene(force){
  if(d>=14)mid+=tree(372,Y[1](372)+2,Math.min(1,(d-14)/30)*.85,leaf,leafL,leafD,.6);
  // bushes
  if(d>=10){[[196,1],[262,1],[345,0]].forEach(([x,hh],i)=>{const y=(hh?Y[1]:Y[2])(x)+3,s=Math.min(1,(d-10)/10)*9+5;mid+=`<g class="bw" style="transform-origin:${x}px ${y}px;animation-delay:${wd(x)}s"><ellipse cx="${x}" cy="${y-s*.5}" rx="${s*1.5}" ry="${s}" fill="${leafD}"/><ellipse cx="${x-s*.3}" cy="${y-s*.8}" rx="${s}" ry="${s*.7}" fill="${leaf}"/></g>`})}
+ // cabin
+ if(d>=35){const x=138,y=Y[1](138)+3,wl=mix('#9a6a48','#2e2434',N*.72),rf=mix('#6a3e3e','#1c1626',N*.72),gl=Math.max(N,G*.6);
+  mid+=`<g>${gl>.05?`<ellipse cx="${x}" cy="${y+2}" rx="34" ry="7" fill="url(#wg)" opacity="${(gl*.6).toFixed(2)}"/><circle cx="${x-6}" cy="${y-9}" r="22" fill="url(#wg)" opacity="${(gl*.55).toFixed(2)}" class="wglow"/>`:''}
+  <rect x="${x+6}" y="${y-30}" width="4.5" height="9" fill="${rf}"/>
+  <g class="smoke" fill="${mix('#e8e4f0','#6a6488',N*.6)}"><circle cx="${x+8}" cy="${y-32}" r="2.4"/><circle cx="${x+8}" cy="${y-32}" r="2.4" style="animation-delay:-2s"/><circle cx="${x+8}" cy="${y-32}" r="2.4" style="animation-delay:-4s"/></g>
+  <rect x="${x-14}" y="${y-17}" width="28" height="17" fill="${wl}"/><path d="M${x-14} ${y-11} h28 M${x-14} ${y-5.5} h28" stroke="${mix(wl,'#000000',.25)}" stroke-width=".7"/>
+  <path d="M${x-18} ${y-16} L${x} ${y-30} L${x+18} ${y-16}Z" fill="${rf}"/><path d="M${x-18} ${y-16} L${x} ${y-30} L${x+18} ${y-16}" fill="none" stroke="${mix(rf,'#ffffff',.15)}" stroke-width=".8"/>
+  <rect x="${x+3}" y="${y-10}" width="6" height="10" rx="1" fill="${mix(rf,'#000000',.2)}"/>
+  <rect x="${x-10}" y="${y-13}" width="8" height="7" rx="1" fill="${gl>.05?mix('#4a4060','#ffcf7a',gl):'#4a4a6a'}" class="${gl>.05?'flick':''}"/><path d="M${x-6} ${y-13} v7 M${x-10} ${y-9.5} h8" stroke="${mix(wl,'#000000',.3)}" stroke-width=".7"/></g>`}
  // deer
  if(d>=60){const x=232,y=Y[1](232)+1;mid+=`<g class="wander"><g fill="${mix('#a8714a','#3a2c34',N*.7)}"><ellipse cx="${x}" cy="${y-13}" rx="11" ry="5.5"/><rect x="${x+7}" y="${y-24}" width="3.5" height="12" rx="1.5" transform="rotate(15 ${x+8} ${y-18})"/><ellipse cx="${x+12}" cy="${y-25}" rx="4.5" ry="3"/><path d="M${x-8} ${y-9} v9 M${x-4} ${y-9} v9 M${x+5} ${y-9} v9 M${x+8} ${y-9} v9" stroke="${mix('#7a5236','#2e2230',N*.7)}" stroke-width="1.8"/><path d="M${x+11} ${y-28} l-2 -6 m2 6 l3 -6 m-3 -2 l-3 -2" stroke="${mix('#6b4a3a','#2e2230',N*.7)}" stroke-width="1.2" fill="none"/></g></g>`}
  // main tree (front right)
  if(d>=2){const g=Math.min(1,(d-1.5)/25);front+=tree(322,Y[2](322)+3,Math.max(.12,g),leaf,leafL,leafD,0);
   if(d>=7){const th=10+52*g,R0=4+22*g,bx=322+R0*.55,by=Y[2](322)+3-th-R0*.95;front+=`<g class="hop" style="transform-origin:${bx}px ${by}px"><ellipse cx="${bx}" cy="${by}" rx="5" ry="3.6" fill="${mix('#e0704f','#5a3040',N*.6)}"/><circle cx="${bx+4}" cy="${by-2.5}" r="2.6" fill="${mix('#e0704f','#5a3040',N*.6)}"/><path d="M${bx+6.4} ${by-2.6} l2.4 .6 l-2.4 .7z" fill="#f2c14e"/><circle cx="${bx+4.7}" cy="${by-3}" r=".6" fill="#1a1020"/></g>`}}
  else if(d>=.5){const y=Y[2](322)+2,g=(d-.5)/1.5;front+=`<g class="gw" style="transform-origin:322px ${y}px;animation-delay:${wd(322)}s"><path d="M322 ${y} q0 ${-6-8*g} ${-3} ${-10-10*g}" stroke="${leaf}" stroke-width="2" fill="none"/><ellipse cx="${318}" cy="${y-10-10*g}" rx="${3+2*g}" ry="2" fill="${leafL}" transform="rotate(-30 318 ${y-10-10*g})"/></g>`}
+ // pond
+ const pond=d>=17?[112,Y[2](112)+30,Math.min(1,(d-17)/6)]:null;
+ if(pond){const [px,py,pg]=pond,rx=26+22*pg,ry=5+4*pg,id='pc'+(++uid);
+  front+=`<defs><clipPath id="${id}"><ellipse cx="${px}" cy="${py}" rx="${rx}" ry="${ry}"/></clipPath></defs>
+  <ellipse cx="${px}" cy="${py+.8}" rx="${rx+3}" ry="${ry+1.8}" fill="${mix(land[2],'#000000',.22)}"/>
+  <ellipse cx="${px}" cy="${py}" rx="${rx}" ry="${ry}" fill="url(#pg)"/>
+  <g clip-path="url(#${id})">${N>.5?[0,1,2,3,4].map(i=>`<circle cx="${px-rx+8+i*rx*.42}" cy="${py-ry*.3+(i%2)*ry*.6}" r=".6" fill="#fff" class="tw" style="animation-delay:${i*.7}s"/>`).join(''):''}
+   ${G>.02?`<ellipse cx="${px+rx*.3}" cy="${py}" rx="${rx*.5}" ry="${ry*.5}" fill="#ffb07a" opacity="${(G*.5).toFixed(2)}"/>`:''}
+   <g class="shim" stroke="#ffffff" stroke-opacity="${(.35+.2*L).toFixed(2)}" stroke-width=".8" stroke-linecap="round"><path d="M${px-rx*.6} ${py-ry*.35} h${rx*.35}"/><path d="M${px+rx*.05} ${py+ry*.15} h${rx*.45}" style="animation-delay:-1.6s"/><path d="M${px-rx*.3} ${py+ry*.5} h${rx*.25}" style="animation-delay:-3.1s"/></g>
+   <ellipse class="rip" cx="${px-rx*.25}" cy="${py}" rx="${rx*.5}" ry="${ry*.5}" fill="none" stroke="#ffffff" stroke-width=".7" style="transform-origin:${px-rx*.25}px ${py}px"/>
+   <ellipse class="rip" cx="${px+rx*.35}" cy="${py+ry*.1}" rx="${rx*.4}" ry="${ry*.45}" fill="none" stroke="#ffffff" stroke-width=".7" style="transform-origin:${px+rx*.35}px ${py+ry*.1}px;animation-delay:-2.7s"/>
+   <g class="lily"><ellipse cx="${px+rx*.55}" cy="${py-ry*.2}" rx="4.2" ry="1.6" fill="${leaf}"/><ellipse cx="${px-rx*.55}" cy="${py+ry*.3}" rx="3.4" ry="1.3" fill="${leafL}"/></g></g>
+  ${[-1,-.82,.86].map((k,i)=>{const rx2=px+k*rx,ry2=py-ry*.2;return `<path class="gw" style="transform-origin:${rx2}px ${ry2}px;animation-delay:${wd(rx2)}s" d="M${rx2} ${ry2} q-1 -8 ${1+i} -${14+i*3} M${rx2+2} ${ry2} q1 -6 3 -${10+i*2}" stroke="${leafD}" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="${rx2+1+i}" cy="${ry2-14-i*3}" rx="1.1" ry="2.6" fill="${bark}"/>`}).join('')}`}
+ const inPond=(x,y)=>pond&&Math.abs(x-pond[0])<26+22*pond[2]+6&&Math.abs(y-pond[1])<14;
  // grass
- if(d>=.5){const n=Math.min(46,Math.floor(d*6)+4);for(let i=0;i<n;i++){const x=R()*420-10,y=Y[2](x)+3+R()*20,s=3+R()*4;front+=`<path class="gw" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;animation-delay:${wd(x)}s" d="M${x-2} ${y} q1 ${-s} ${-2} ${-s*1.6} M${x} ${y} q0 ${-s} ${1} ${-s*1.9} M${x+2} ${y} q-1 ${-s} ${3} ${-s*1.5}" stroke="${R()>.5?leaf:leafL}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`}}
+ if(d>=.5){const n=Math.min(46,Math.floor(d*6)+4);for(let i=0;i<n;i++){const x=R()*420-10,y=Y[2](x)+3+R()*20,s=3+R()*4;if(inPond(x,y))continue;front+=`<path class="gw" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;animation-delay:${wd(x)}s" d="M${x-2} ${y} q1 ${-s} ${-2} ${-s*1.6} M${x} ${y} q0 ${-s} ${1} ${-s*1.9} M${x+2} ${y} q-1 ${-s} ${3} ${-s*1.5}" stroke="${R()>.5?leaf:leafL}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`}}
  // flowers
- if(d>=3){const n=Math.min(30,Math.floor((d-2)*2.5)),fc=['#ffb48a','#ff9fb0','#b7a6ff','#fff4e0','#ffd66b'];for(let i=0;i<n;i++){const onMid=R()<.35,x=R()*400,y=(onMid?Y[1](x):Y[2](x))+4+R()*16,c=mix(fc[i%5],'#3a3550',N*.6),s=1.6+R()*1.2;front+=`<g class="gw" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;animation-delay:${wd(x)}s"><path d="M${x} ${y} v-${(5+s*2).toFixed(1)}" stroke="${leaf}" stroke-width="1"/><g transform="translate(${x.toFixed(1)} ${(y-5-s*2).toFixed(1)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*s).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*s).toFixed(2)}" r="${s*.8}" fill="${c}"/>`).join('')}<circle r="${s*.55}" fill="#f2c14e"/></g></g>`}}
+ if(d>=3){const n=Math.min(30,Math.floor((d-2)*2.5)),fc=['#ffb48a','#ff9fb0','#b7a6ff','#fff4e0','#ffd66b'];for(let i=0;i<n;i++){const onMid=R()<.35,x=R()*400,y=(onMid?Y[1](x):Y[2](x))+4+R()*16,c=mix(fc[i%5],'#3a3550',N*.6),s=1.6+R()*1.2;if(!onMid&&inPond(x,y))continue;front+=`<g class="gw" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;animation-delay:${wd(x)}s"><path d="M${x} ${y} v-${(5+s*2).toFixed(1)}" stroke="${leaf}" stroke-width="1"/><g transform="translate(${x.toFixed(1)} ${(y-5-s*2).toFixed(1)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*s).toFixed(2)}" cy="${(Math.sin(a*Math.PI/180)*s).toFixed(2)}" r="${s*.8}" fill="${c}"/>`).join('')}<circle r="${s*.55}" fill="#f2c14e"/></g></g>`}}
  // rabbit
  if(d>=21){const x=262,y=Y[2](262)+8,c=mix('#c9b8a6','#3a3448',N*.65);front+=`<g class="hop2" style="transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y-5}" rx="7" ry="5" fill="${c}"/><circle cx="${x+6}" cy="${y-9}" r="3.6" fill="${c}"/><ellipse cx="${x+5.5}" cy="${y-15}" rx="1.3" ry="4.5" fill="${c}"/><ellipse cx="${x+7.8}" cy="${y-15}" rx="1.3" ry="4.5" fill="${c}"/><circle cx="${x-6.5}" cy="${y-6}" r="2" fill="#fff"/><circle cx="${x+7.4}" cy="${y-9.6}" r=".7" fill="#1a1020"/></g>`}
  // butterflies (day)
@@ -557,14 +588,14 @@ function drawScene(force){
  // a passing bird (day)
  if(d>=7&&L>.35)air+=`<g class="fly1"><path class="wing" d="M0 130 q5 -5 10 0 q5 -5 10 0" stroke="${mix('#3a3050','#2a2440',N)}" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>`;
  // fireflies (night)
- if(d>=45&&N>.5){for(let i=0;i<14;i++){const x=R()*400,y=280+R()*110;air+=`<circle class="ff" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff6a0" style="animation-delay:${(R()*3).toFixed(2)}s"/><circle class="ff" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff6a0" opacity=".25" style="animation-delay:${(R()*3).toFixed(2)}s"/>`}}
+ if(false){for(let i=0;i<14;i++){const x=R()*400,y=280+R()*110;air+=`<circle class="ff" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#fff6a0" style="animation-delay:${(R()*3).toFixed(2)}s"/><circle class="ff" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#fff6a0" opacity=".25" style="animation-delay:${(R()*3).toFixed(2)}s"/>`}}
  // rainbow (day)
  let bow='';if(d>=180&&L>.5)bow=['#ff8f9e','#ffb48a','#ffd66b','#8ff0c8','#a6c8ff','#b7a6ff'].map((c,i)=>`<path d="M40 300 A170 170 0 0 1 380 300" transform="translate(0 ${i*5}) scale(1)" stroke="${c}" stroke-width="5" fill="none" opacity=".22"/>`).join('');
  const fog=Math.max(0,1-p*1.1);
- const cc=mix('#ffffff','#8a86b0',N*.9),co=(.16+.3*L).toFixed(2),cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="34" ry="9"/><ellipse cx="-12" cy="-6" rx="15" ry="10"/><ellipse cx="9" cy="-10" rx="18" ry="13"/><ellipse cx="25" cy="-3" rx="12" ry="8"/></g>`;
+ const cc=mix(mix('#ffffff','#8a86b0',N*.9),'#ffa08a',G*.7),co=(.16+.3*L).toFixed(2),cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="34" ry="9"/><ellipse cx="-12" cy="-6" rx="15" ry="10"/><ellipse cx="9" cy="-10" rx="18" ry="13"/><ellipse cx="25" cy="-3" rx="12" ry="8"/></g>`;
  const clouds=`<g fill="${cc}" opacity="${co}"><g class="cl" style="animation-duration:160s;animation-delay:-40s">${cloud(0,92,1)}</g><g class="cl" style="animation-duration:220s;animation-delay:-150s">${cloud(0,150,.75)}</g><g class="cl" style="animation-duration:190s;animation-delay:-95s">${cloud(0,60,.55)}</g></g>`;
  scene.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st}"/><stop offset=".62" stop-color="${sm}"/><stop offset="1" stop-color="${sl}"/></linearGradient>
- <radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="${orbX}" cy="${orbY}" r="62"><stop offset=".25" stop-color="#fff3df" stop-opacity=".9"/><stop offset="1" stop-color="#ffdcae" stop-opacity="0"/></radialGradient><radialGradient id="mg"><stop offset="0" stop-color="#dfe4ff" stop-opacity=".28"/><stop offset=".35" stop-color="#cdd6ff" stop-opacity=".1"/><stop offset="1" stop-color="#cdd6ff" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffdcae" stop-opacity=".8"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="${orbX}" cy="${orbY}" r="62"><stop offset=".25" stop-color="#fff3df" stop-opacity=".9"/><stop offset="1" stop-color="#ffdcae" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".3" stop-color="#ff8a5c" stop-opacity=".6"/><stop offset=".65" stop-color="#e0507a" stop-opacity=".25"/><stop offset="1" stop-color="#8a3a8a" stop-opacity="0"/></radialGradient><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a" stop-opacity="0"/><stop offset=".7" stop-color="#ff9a6a" stop-opacity=".35"/><stop offset="1" stop-color="#ffc07a" stop-opacity=".5"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sl}"/><stop offset=".55" stop-color="${sm}"/><stop offset="1" stop-color="${mix(st,"#000000",.25)}"/></linearGradient><radialGradient id="wg"><stop offset="0" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient><radialGradient id="mg"><stop offset="0" stop-color="#dfe4ff" stop-opacity=".28"/><stop offset=".35" stop-color="#cdd6ff" stop-opacity=".1"/><stop offset="1" stop-color="#cdd6ff" stop-opacity="0"/></radialGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffdcae" stop-opacity=".8"/><stop offset="1" stop-color="#ffb48a" stop-opacity="0"/></radialGradient>
  <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d6f5" stop-opacity="0"/><stop offset=".6" stop-color="#e3d6f5" stop-opacity=".5"/><stop offset="1" stop-color="#e3d6f5" stop-opacity="0"/></linearGradient>
  <style>.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}.fa{animation:dr 24s ease-in-out infinite alternate}.fb{animation:dr 32s ease-in-out infinite alternate-reverse}@keyframes dr{to{transform:translateX(-50px)}}.sun{animation:br 6s ease-in-out infinite}@keyframes br{50%{transform:scale(1.08)}}
  .sway{animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg)}}
@@ -574,6 +605,13 @@ function drawScene(force){
  .bw{animation:bw 8s ease-in-out infinite}@keyframes bw{0%,100%{transform:skewX(0)}55%{transform:skewX(-4deg)}70%{transform:skewX(-2deg)}}
  .rays{animation:rot 120s linear infinite}.rays2{animation:rot2 80s linear infinite,rp 7s ease-in-out infinite}@keyframes rot{to{transform:rotate(360deg)}}@keyframes rot2{to{transform:rotate(-360deg)}}@keyframes rp{0%,100%{opacity:.5}50%{opacity:1}}
  .moonglow{animation:br 8s ease-in-out infinite}
+ .hglow{animation:hgl 9s ease-in-out infinite alternate}@keyframes hgl{to{opacity:${(G*.8).toFixed(2)}}}
+ .smoke circle{animation:smk 6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes smk{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.55}100%{transform:translate(-9px,-30px) scale(2.6);opacity:0}}
+ .flick{animation:flk 3.2s ease-in-out infinite}@keyframes flk{0%,100%{opacity:1}40%{opacity:.86}55%{opacity:.97}70%{opacity:.9}}
+ .wglow{animation:br 4s ease-in-out infinite}
+ .shim path{animation:shm 4.6s ease-in-out infinite}@keyframes shm{0%,100%{transform:translateX(-3px);opacity:.2}50%{transform:translateX(4px);opacity:1}}
+ .rip{animation:rip 5.4s ease-out infinite}@keyframes rip{0%{transform:scale(.15);opacity:.8}100%{transform:scale(1.3);opacity:0}}
+ .lily{animation:lily 7s ease-in-out infinite alternate}@keyframes lily{to{transform:translateX(1.5px)}}
  .cl{animation:cl 180s linear infinite}@keyframes cl{from{transform:translateX(-130px)}to{transform:translateX(540px)}}
  .wander{animation:wan 26s ease-in-out infinite}@keyframes wan{0%,14%{transform:none}40%,58%{transform:translateX(-26px)}84%,100%{transform:none}}
  .fly1{animation:fly1 46s linear infinite}@keyframes fly1{0%{transform:translate(-40px,0)}40%{transform:translate(440px,-36px)}100%{transform:translate(440px,-36px)}}
@@ -584,22 +622,37 @@ function drawScene(force){
  .fly{animation:fly 26s linear infinite}@keyframes fly{from{transform:translate(-90px,0)}to{transform:translate(470px,-40px)}}
  .wing{animation:wing .5s ease-in-out infinite alternate}@keyframes wing{to{transform:scaleY(.4)}}
  .ff{animation:ff 2.6s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.1}50%{opacity:1}}
- @media(prefers-reduced-motion:reduce){.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
- <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${stars}${bow}${orb}${clouds}</g>
- <g id="p0"><path d="${hillP(Y[0])}" fill="${land[0]}"/>${back}
+ @media(prefers-reduced-motion:reduce){.hglow,.smoke circle,.flick,.wglow,.shim path,.rip,.lily,.tw,.fa,.fb,.sun,.sway,.rustle,.lf,.gw,.bw,.rays,.rays2,.moonglow,.cl,.wander,.fly1,.hop,.hop2,.bfly,.flap,.fly,.wing,.ff{animation:none}}</style></defs>
+ <g id="pS"><rect y="-200" width="400" height="630" fill="url(#sk)"/>${G>.02?`<ellipse cx="${(orbX||330).toFixed(0)}" cy="268" rx="330" ry="120" fill="url(#hg)" opacity="${G.toFixed(2)}" class="hglow"/><rect y="150" width="400" height="140" fill="url(#hb)" opacity="${(G*.8).toFixed(2)}"/>`:''}${stars}${bow}${orb}${clouds}</g>
+ <g id="p0"><path d="${hillP(Y[0])}" fill="${land[0]}"/>${G>.02?`<path d="${hillP(Y[0]).split(' V')[0]}" fill="none" stroke="#ffc08a" stroke-width="1.5" stroke-opacity="${(G*.55).toFixed(2)}"/>`:''}${back}
  <g class="fa" opacity="${(fog*.9).toFixed(2)}"><rect x="-60" y="236" width="520" height="110" fill="url(#fg)"/></g></g>
- <g id="p1"><path d="${hillP(Y[1])}" fill="${land[1]}"/>${mid}
+ <g id="p1"><path d="${hillP(Y[1])}" fill="${land[1]}"/>${G>.02?`<path d="${hillP(Y[1]).split(' V')[0]}" fill="none" stroke="#ffb08a" stroke-width="1.2" stroke-opacity="${(G*.45).toFixed(2)}"/>`:''}${mid}
  <g class="fb" opacity="${(fog*.75).toFixed(2)}"><rect x="-60" y="296" width="520" height="90" fill="url(#fg)"/></g></g>
  <path d="${hillP(Y[2])}" fill="${land[2]}"/><path d="${hillP(Y[2]).split(' V')[0]}" fill="none" stroke="${mix('#ffffff',land[2],.6)}" stroke-opacity="${(.25*L+.1).toFixed(2)}"/>${front}${air}`;
 }
 
 
 /* ---------- weather moments ---------- */
-const WX={c:null,x:null,raf:0,rain:0,rainT:0,drops:[],stars:[],sparks:[],starAt:0,w:0,h:0};
+const WX={ff:[],ffA:0,touch:null,touchT:0,c:null,x:null,raf:0,rain:0,rainT:0,drops:[],stars:[],sparks:[],starAt:0,w:0,h:0};
 function wxSize(){const hero=$('.hero'),c=WX.c,dpr=Math.min(2,devicePixelRatio||1);WX.w=hero.clientWidth;WX.h=hero.clientHeight;c.width=WX.w*dpr;c.height=WX.h*dpr;WX.x.setTransform(dpr,0,0,dpr,0,0)}
 function wxInit(){const c=document.createElement('canvas');c.id='wx';$('.hero').insertBefore(c,$('.hero .topshade'));WX.c=c;WX.x=c.getContext('2d');wxSize();addEventListener('resize',wxSize);
+ const ht=e=>{const r=$('.hero').getBoundingClientRect();WX.touch={x:e.clientX-r.left,y:e.clientY-r.top};WX.touchT=Date.now()+(e.type==='pointerup'?2600:4000)};
+ $('.hero').addEventListener('pointerdown',ht,{passive:true});$('.hero').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)ht(e)},{passive:true});$('.hero').addEventListener('pointerup',ht,{passive:true});
  $('.hero').addEventListener('click',e=>{if(e.target.closest('button,a,.chip'))return;if(Date.now()-WX.starAt<4500){WX.starAt=0;const q=JQ[Math.floor(Math.random()*JQ.length)];chime(true);const c=$('#bloomCard');c.innerHTML=`<p class="lbl">You caught a shooting star</p><span style="display:block;margin-top:6px;font:400 18px/1.4 Sora,sans-serif;color:var(--ink)">${q}</span>`;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),7000)}})}
+function ffWant(){return !!WX.c&&!document.hidden&&$('#v-today').classList.contains('on')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&dayLight(canonH())<.35}
+function ffCount(){const d=growDays();return d>=45?26:Math.min(10,3+Math.floor(d/3))}
+let FFS=null;function ffSprite(){if(FFS)return FFS;const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'rgba(255,255,220,1)');g.addColorStop(.12,'rgba(250,255,170,.95)');g.addColorStop(.35,'rgba(220,255,120,.32)');g.addColorStop(1,'rgba(200,255,100,0)');x.fillStyle=g;x.fillRect(0,0,48,48);return FFS=c}
 function wxRun(){if(WX.raf)return;if(WX.w!==$(".hero").clientWidth||!WX.h)wxSize();let last=performance.now();const step=t=>{const dt=Math.min(40,t-last)/16.7;last=t;const x=WX.x,W=WX.w,H=WX.h;x.clearRect(0,0,W,H);
+  // fireflies
+  const fOn=ffWant();WX.ffA+=((fOn?1:0)-WX.ffA)*.03*dt;
+  if(WX.ffA>.01){const n=ffCount();while(WX.ff.length<n)WX.ff.push({x:Math.random()*W,y:H*(.5+Math.random()*.42),vx:0,vy:0,p:Math.random()*7,s:.6+Math.random()*.6,k:Math.random()*100});if(WX.ff.length>n)WX.ff.length=n;
+   const sp=ffSprite(),t=performance.now()/1000,T=WX.touch&&Date.now()<WX.touchT?WX.touch:null;x.globalCompositeOperation='lighter';
+   WX.ff.forEach((f,i)=>{let ax=Math.sin(t*.5*f.s+f.k)*.03+Math.sin(t*.13+f.k*2)*.02,ay=Math.cos(t*.4*f.s+f.k*1.3)*.025;
+    if(T){const a=i/WX.ff.length*Math.PI*2+t*.6,r=16+(i%4)*9,dx=T.x+Math.cos(a)*r-f.x,dy=T.y+Math.sin(a)*r*.7-f.y;ax+=dx*.0016;ay+=dy*.0016}
+    else{if(f.y<H*.45)ay+=.01;if(f.y>H*.95)ay-=.012;if(f.x<0)ax+=.01;if(f.x>W)ax-=.01}
+    f.vx=(f.vx+ax*dt)*Math.pow(.965,dt);f.vy=(f.vy+ay*dt)*Math.pow(.965,dt);f.x+=f.vx*dt;f.y+=f.vy*dt;
+    const pulse=Math.pow(Math.max(0,Math.sin(t*1.6*f.s+f.p)),2.5),a=WX.ffA*(.12+.88*pulse),r=10+8*pulse;x.globalAlpha=a;x.drawImage(sp,f.x-r,f.y-r,r*2,r*2)});
+   x.globalAlpha=1;x.globalCompositeOperation='source-over'}else WX.ff.length=0;
   // rain
   const want=WX.rainT>Date.now()?1:0;WX.rain+=(want-WX.rain)*.02*dt;if(WX.rain<.01&&!want){WX.rain=0;WX.drops.length=0}
   if(WX.rain>0){while(WX.drops.length<130)WX.drops.push({x:Math.random()*(W+60),y:Math.random()*-H,v:7+Math.random()*4,l:9+Math.random()*9,g:H*(.66+Math.random()*.3),sp:0});
@@ -616,14 +669,14 @@ function wxRun(){if(WX.raf)return;if(WX.w!==$(".hero").clientWidth||!WX.h)wxSize
    if(Math.random()<.5*dt)WX.sparks.push({x:hx,y:hy,vx:(Math.random()-.5)*.6,vy:Math.random()*.6,a:.9*fade,r:.6+Math.random()});
    return p<1});
   WX.sparks=WX.sparks.filter(k=>{k.x+=k.vx*dt;k.y+=k.vy*dt;k.a-=.018*dt;if(k.a<=0)return false;x.fillStyle=`rgba(255,240,215,${k.a})`;x.beginPath();x.arc(k.x,k.y,k.r,0,7);x.fill();return true});
-  if(WX.rain>0||WX.stars.length||WX.sparks.length)WX.raf=requestAnimationFrame(step);else{WX.raf=0;x.clearRect(0,0,W,H)}};
+  if(WX.rain>0||WX.stars.length||WX.sparks.length||WX.ffA>.01||fOn)WX.raf=requestAnimationFrame(step);else{WX.raf=0;x.clearRect(0,0,W,H)}};
  WX.raf=requestAnimationFrame(step)}
 function shootStar(){const W=WX.w;const x0=W*(.78+Math.random()*.2),y0=40+Math.random()*60,len=W*(.3+Math.random()*.12),a=Math.PI*(.8+Math.random()*.06);
  WX.stars.push({x0,y0,dx:Math.cos(a)*len,dy:Math.sin(a)*len*.55,d:1.1+Math.random()*.5,t:0,tail:90+Math.random()*50});WX.starAt=Date.now();wxRun()}
 function drizzle(sec){WX.rainT=Date.now()+sec*1000;$('.hero').classList.add('rainy');clearTimeout(WX.rt);WX.rt=setTimeout(()=>$('.hero').classList.remove('rainy'),sec*1000);wxRun()}
 let wxNext=Date.now()+6000;
-function wxTick(){if(!WX.c||document.hidden||!$('#v-today').classList.contains('on')||matchMedia('(prefers-reduced-motion: reduce)').matches||cut())return;if(Date.now()<wxNext)return;
- const h=new Date().getHours(),night=h>=20||h<5;
+function wxTick(){if(ffWant()&&!WX.raf)wxRun();if(!WX.c||document.hidden||!$('#v-today').classList.contains('on')||matchMedia('(prefers-reduced-motion: reduce)').matches||cut())return;if(Date.now()<wxNext)return;
+ const h=new Date().getHours(),night=dayLight(canonH())<.3;
  if(night){shootStar();wxNext=Date.now()+(35+Math.random()*50)*1000}
  else{if(Math.random()<.35&&h>=7&&h<19){drizzle(22+Math.random()*14);wxNext=Date.now()+(240+Math.random()*240)*1000}else wxNext=Date.now()+(60+Math.random()*120)*1000}}
 
